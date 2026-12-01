@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f7f1e3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="カードめくり">
+<title>おひめさま カードめくり</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 全カードで使い回す部品（金の飾り・星・裏面のグラデーション） -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="tp-backbg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset=".8" stop-color="#fdf0d0"/><stop offset="1" stop-color="#f6e5ba"/>
+    </radialGradient>
+    <g id="tp-corner" fill="none" stroke="#c9a94f" stroke-linecap="round">
+      <path d="M21 82 C21 45 45 21 82 21" stroke-width="2"/>
+      <path d="M29 64 C29 41 41 29 64 29" stroke-width="1.1" opacity=".65"/>
+      <path d="M36 33 c-8 0 -12 6 -10 11 c2 5 10 5 12 0 c1 -4 -3 -7 -7 -5" stroke-width="1.6"/>
+      <circle cx="92" cy="21" r="2.3" fill="#c9a94f" stroke="none"/>
+      <circle cx="21" cy="92" r="2.3" fill="#c9a94f" stroke="none"/>
+    </g>
+    <path id="tp-star" d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z" fill="#d9a81c"/>
+  </defs>
+</svg>
+
+<div id="app">
+  <!-- タイトル -->
+  <section id="title" class="screen on">
+    <h1 class="logo"><span>おひめさま</span><span class="big">カードめくり</span></h1>
+    <div class="title-card" id="titleCard"></div>
+    <p class="pick-label">いっしょに あそぶ ともだち</p>
+    <div class="pick" id="pick">
+      <button class="pick-com on" data-com="usagi" aria-label="うさぎさん"><img src="assets/sil-usagi.png" alt=""></button>
+      <button class="pick-com on" data-com="kuma" aria-label="くまさん"><img src="assets/sil-kuma.png" alt=""></button>
+      <button class="pick-com on" data-com="kitsune" aria-label="きつねさん"><img src="assets/sil-kitsune.png" alt=""></button>
+    </div>
+    <button class="btn-main" id="startBtn">あそぶ</button>
+  </section>
+
+  <!-- ゲーム -->
+  <section id="game" class="screen">
+    <div class="corner-btns">
+      <button class="icon-btn" id="homeBtn" aria-label="タイトルにもどる">
+        <svg viewBox="0 0 24 24"><path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="soundBtn" aria-label="おと">
+        <svg viewBox="0 0 24 24"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path class="wave" d="M16 9 q2 3 0 6 M18.5 7 q4 5 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M16 9 l5 6 M21 9 l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="seats" id="seats"></div>
+    <div class="table" id="table">
+      <div class="cradle" id="cradle">
+        <div class="baby" id="baby" data-face="sleep"></div>
+        <div class="pool" id="pool"><span class="pool-card"></span><b id="poolNum">0</b></div>
+      </div>
+      <div class="showspot" id="showspot"></div>
+      <div class="deck" id="deck"></div>
+    </div>
+    <div class="me" id="meSeat"></div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="screen">
+    <h2 class="result-title" id="resultTitle"></h2>
+    <ol class="ranking" id="ranking"></ol>
+    <button class="btn-main" id="againBtn">もういっかい</button>
+    <button class="btn-sub" id="toTitleBtn">ともだちを えらぶ</button>
+  </section>
+
+  <!-- 途中でやめる確認 -->
+  <div class="confirm" id="confirm" hidden>
+    <div class="confirm-box">
+      <p>おわりにする？</p>
+      <div class="confirm-btns">
+        <button class="btn-sub" id="quitYes">おわる</button>
+        <button class="btn-main small" id="quitNo">つづける</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 飛んでいくカード・キラキラはここに描く -->
+<div id="fx" aria-hidden="true"></div>
+
+<script src="cards.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
