@@ -136,7 +136,8 @@
     n = n || 18; dist = dist || 90;
     for (var i = 0; i < n; i++) {
       var a = Math.PI * 2 * i / n, d = dist + rand(0, dist);
-      particle(i % 3 === 2 ? 'dust' : 'star', x, y, Math.cos(a) * d, Math.sin(a) * d + 40, rand(850, 1300), { size: rand(12, 22) });
+      var star = i % 3 !== 2;
+      particle(star ? 'star' : 'dust', x, y, Math.cos(a) * d, Math.sin(a) * d + 40, rand(850, 1300), star ? { size: rand(12, 22) } : null);
     }
   }
   function confetti(x, y, n) {
