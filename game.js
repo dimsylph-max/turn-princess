@@ -1,23 +1,19 @@
 // おひめさま カードめくり — ゲーム本体
-// ルールの調整はいちばん上の RULES と COMS を触れば変えられる。
+// どうぶつの強さや反応はいちばん上の COMS を触れば変えられる。
 'use strict';
 
 (function () {
   // ===== ルール（ここを変えると遊び方が変わる） =====
-  var RULES = {
-    itemSaves: true,      // 坊主のとき、お世話アイテムを1つ使えば手札を守れる（false で本家どおり全部ゆりかごへ）
-    sootheTaps: 3,        // 赤ちゃんが泣いたとき、何回トントンすると泣きやむか
-    sootheAuto: 7000      // トントンしなくても、この時間（ミリ秒）で泣きやむ
-  };
+  var RULES = {};
 
   // ===== どうぶつCOM：性格は「間」と「うごき」で見せる =====
   var COMS = {
     usagi:   { name: 'うさぎさん', think: [250, 550],  speed: 0.78, power: [0.9, 1.2],  peek: false,
-               react: { normal: 'hop',  hime: 'jump', bouzu: 'shake', safe: 'hop' },  say: { hime: '♪', bouzu: '！' } },
+               react: { normal: 'hop',  hime: 'jump', bouzu: 'shake' },  say: { hime: '♪', bouzu: '！' } },
     kuma:    { name: 'くまさん',   think: [900, 1500], speed: 1.25, power: [0.45, 0.6], peek: false,
-               react: { normal: null,   hime: 'sway', bouzu: 'droop', safe: 'sway' }, say: { hime: '♪', bouzu: '…' } },
+               react: { normal: null,   hime: 'sway', bouzu: 'droop' }, say: { hime: '♪', bouzu: '…' } },
     kitsune: { name: 'きつねさん', think: [550, 1000], speed: 1.0,  power: [0.6, 1.0],  peek: true,
-               react: { normal: 'hop',  hime: 'spin', bouzu: 'stomp', safe: 'spin' }, say: { hime: '♪♪', bouzu: '！！' } }
+               react: { normal: 'hop',  hime: 'spin', bouzu: 'stomp' }, say: { hime: '♪♪', bouzu: '！！' } }
   };
   var COM_ORDER = ['usagi', 'kuma', 'kitsune'];
 
@@ -38,8 +34,6 @@
 
   var fx = $('#fx');
   var deckEl = $('#deck');
-  var babyEl = $('#baby');
-  babyEl.innerHTML = CardArt.baby();
   var BACK = CardArt.back();
   var PLAIN = CardArt.plainBack();
   var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5 L14.8 8.6 L21.5 9.3 L16.5 13.8 L17.9 20.5 L12 17.1 L6.1 20.5 L7.5 13.8 L2.5 9.3 L9.2 8.6 Z" fill="#f2c200" stroke="#c99a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
@@ -97,9 +91,6 @@
       fly: function () { tone(440, 0, 0.18, 'sine', 0.08, 880); },
       fanfare: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.1, 0.55, 'triangle', 0.2); }); tone(1568, 0.45, 0.8, 'sine', 0.1); tone(2093, 0.55, 0.7, 'sine', 0.07); },
       gong: function () { tone(110, 0, 2.4, 'sine', 0.42); tone(222, 0, 1.6, 'sine', 0.16); tone(336, 0, 1.0, 'sine', 0.08); noise(0, 0.08, 0.15, 1800, 900); },
-      cry: function () { tone(660, 0, 0.32, 'triangle', 0.09, 560); tone(700, 0.38, 0.42, 'triangle', 0.09, 520); },
-      pat: function () { tone(988, 0, 0.09, 'sine', 0.14); },
-      safe: function () { [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, i * 0.08, 0.32, 'sine', 0.15); }); },
       gather: function () { tone(330, 0, 0.4, 'sine', 0.12, 660); },
       win: function () { [523, 659, 784, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.13, 0.4, 'triangle', 0.2); }); }
     };
@@ -169,20 +160,19 @@
       if (p.kind === 'me') {
         var me = $('#meSeat');
         me.innerHTML = '<div class="badge">' + STAR_SVG + '<span>あなた</span></div>' +
-          '<div class="seat-info"><div class="stack"></div><span class="count">0</span></div><div class="items"></div>';
+          '<div class="seat-info"><div class="stack"></div><span class="count">0</span></div>';
         p.seatEl = me;
       } else {
         var d = document.createElement('div');
         d.className = 'seat';
         d.innerHTML = '<div class="who"><img src="assets/sil-' + p.id + '.png" alt="' + COMS[p.id].name + '"></div>' +
-          '<div class="seat-info"><div class="stack"></div><span class="count">0</span></div><div class="items"></div>';
+          '<div class="seat-info"><div class="stack"></div><span class="count">0</span></div>';
         seats.appendChild(d);
         p.seatEl = d;
         p.imgEl = d.querySelector('img');
       }
       p.stackEl = p.seatEl.querySelector('.stack');
       p.countEl = p.seatEl.querySelector('.count');
-      p.itemsEl = p.seatEl.querySelector('.items');
       renderPlayer(p);
     });
   }
@@ -194,10 +184,6 @@
     p.stackEl.style.visibility = p.cards ? 'visible' : 'hidden';
     p.countEl.textContent = p.cards;
     if (bump) { p.countEl.classList.remove('bump'); void p.countEl.offsetWidth; p.countEl.classList.add('bump'); }
-    var ih = '', max = p.kind === 'me' ? 5 : 3;
-    p.items.slice(0, max).forEach(function (k) { ih += '<span class="item">' + CardArt.ITEMS[k].svg + '</span>'; });
-    if (p.items.length > max) ih += '<span class="more">+' + (p.items.length - max) + '</span>';
-    p.itemsEl.innerHTML = ih;
   }
   function renderPool() {
     $('#poolNum').textContent = state.pool;
@@ -222,9 +208,9 @@
     var cw = clamp(Math.min(window.innerWidth * 0.27, (tr.height - 100) / (1.4 * 2.25)), 70, 120);
     document.documentElement.style.setProperty('--cw', cw + 'px');
     var ch = cw * 1.4;
-    var cradleBottom = rect($('#cradle')).bottom - tr.top;
+    var fieldBottom = rect($('#field')).bottom - tr.top;
     var deckTop = tr.height - 6 - ch;
-    var spanTop = cradleBottom + 6, spanBottom = deckTop + ch * 0.45;
+    var spanTop = fieldBottom + 6, spanBottom = deckTop + ch * 0.45;
     state.showScale = clamp((spanBottom - spanTop) / ch, 1.05, 1.6);
     var spot = $('#showspot');
     spot.style.top = ((spanTop + spanBottom) / 2) + 'px';
@@ -354,7 +340,7 @@
     }).then(function () { alive(id); el._shown = t; });
   }
 
-  // 表向きの札を、だれかの手札（またはゆりかご）へ飛ばす
+  // 表向きの札を、だれかの手札（または場）へ飛ばす
   function flyCardTo(el, targetEl) {
     var t = el._shown, mover = el._mover;
     var r = rect(el), tc = centerOf(targetEl);
@@ -369,7 +355,7 @@
       { transform: end }
     ], { duration: 520 }).then(function () { el.remove(); if (state.active === el) state.active = null; });
   }
-  // 小さな札の束を A から B へ（ゆりかご ⇄ 手札）
+  // 小さな札の束を A から B へ（場 ⇄ 手札）
   function flyMinis(fromEl, toEl, n) {
     n = Math.min(n, 8);
     if (n <= 0) return Promise.resolve();
@@ -392,78 +378,7 @@
     }
     return Promise.all(ps);
   }
-  function flyItem(kind, fromPt, toEl) {
-    var b = centerOf(toEl), d = document.createElement('div');
-    d.className = 'flyitem';
-    d.innerHTML = CardArt.ITEMS[kind].svg;
-    d.style.left = (fromPt.x - 17) + 'px'; d.style.top = (fromPt.y - 17) + 'px';
-    fx.appendChild(d);
-    var dx = b.x - fromPt.x, dy = b.y - fromPt.y;
-    return play(d, [
-      { transform: 'translate(0,0) scale(.4)' },
-      { offset: 0.25, transform: 'translate(' + (dx * 0.1) + 'px,' + (-50) + 'px) scale(1.6)' },
-      { offset: 0.5, transform: 'translate(' + (dx * 0.2) + 'px,' + (-56) + 'px) scale(1.6)' },
-      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.8)' }
-    ], { duration: 1100, easing: 'ease-in-out' }).then(function () { d.remove(); });
-  }
 
-  // ===== 赤ちゃん =====
-  function setBaby(face) { babyEl.dataset.face = face; }
-  function soothe(p) {
-    var id = runToken;
-    return new Promise(function (resolve) {
-      var c = centerOf(babyEl);
-      if (p.kind === 'me') {
-        var taps = 0, hand = null, done = false;
-        babyEl.classList.add('soothe-me');
-        var handT = setTimeout(function () {
-          hand = document.createElement('div'); hand.className = 'hand tap'; hand.innerHTML = HAND_SVG;
-          hand.style.left = (c.x - 10) + 'px'; hand.style.top = (c.y - 6) + 'px';
-          fx.appendChild(hand);
-        }, 1200);
-        var autoT = setTimeout(finish, RULES.sootheAuto);
-        var onTap = function (e) {
-          e.preventDefault();
-          taps++;
-          Sound.pat();
-          hearts(c.x, c.y - 10, 2);
-          play(babyEl, [{ transform: 'scale(1)' }, { transform: 'scale(.94) rotate(2deg)' }, { transform: 'scale(1)' }], { duration: 220 });
-          if (taps >= RULES.sootheTaps) finish();
-        };
-        $('#cradle').addEventListener('pointerdown', onTap);
-        function finish() {
-          if (done) return; done = true;
-          clearTimeout(handT); clearTimeout(autoT);
-          $('#cradle').removeEventListener('pointerdown', onTap);
-          babyEl.classList.remove('soothe-me');
-          if (hand) hand.remove();
-          if (id !== runToken) return resolve();
-          calm(c).then(resolve);
-        }
-      } else {
-        var img = p.imgEl;
-        setTimeout(function () { img.classList.add('pat'); }, 300);
-        var k = 0, iv = setInterval(function () { Sound.pat(); hearts(c.x, c.y - 10, 1); if (++k >= 3) clearInterval(iv); }, 420);
-        setTimeout(function () { img.classList.remove('pat'); calm(c).then(resolve); }, 1700 * COMS[p.id].speed);
-      }
-    });
-  }
-  function calm(c) {
-    setBaby('happy');
-    Sound.safe();
-    hearts(c.x, c.y - 10, 5);
-    return sleep(900).then(function () { setBaby('sleep'); });
-  }
-
-  // ===== ターンの結果 =====
-  function chooseItem(p) {
-    var counts = {};
-    CardArt.ITEM_KINDS.forEach(function (k) { counts[k] = 0; });
-    p.items.forEach(function (k) { counts[k]++; });
-    var min = Math.min.apply(null, CardArt.ITEM_KINDS.map(function (k) { return counts[k]; }));
-    var cands = CardArt.ITEM_KINDS.filter(function (k) { return counts[k] === min; });
-    return cands[Math.floor(Math.random() * cands.length)];
-  }
 
   function resolveTurn(el, p) {
     var card = el._card, id = runToken;
@@ -485,18 +400,11 @@
       confetti(c.x, c.y, 28);
       react(p, 'hime');
       var sparkle = setInterval(function () { particle('star', c.x + rand(-c.w * 0.6, c.w * 0.6), c.y + rand(-c.h * 0.55, c.h * 0.5), 0, rand(-10, 10), 900, { size: rand(10, 18) }); }, 120);
-      var item = chooseItem(p);
       var cleanup = function () { clearInterval(sparkle); glow.remove(); rays.remove(); };
       return wait(1300).then(function () {
-        // お世話アイテムがもらえる
-        return flyItem(item, { x: c.x, y: c.y - c.h * 0.2 }, p.itemsEl);
-      }).then(function () {
         alive(id);
-        p.items.push(item); renderPlayer(p);
-        Sound.twinkle();
-        // ゆりかごの札をぜんぶもらう（赤ちゃんはにっこり）
+        // 場の札をぜんぶもらう
         var got = state.pool;
-        if (got > 0) setBaby('happy');
         state.pool = 0; renderPool();
         return flyMinis($('#pool'), p.stackEl, got).then(function () { return got; });
       }).then(function (got) {
@@ -507,11 +415,10 @@
       }).then(function () {
         alive(id);
         p.cards += 1; renderPlayer(p, true);
-        setTimeout(function () { if (babyEl.dataset.face === 'happy') setBaby('sleep'); }, 600);
       }, function (e) { cleanup(); throw e; });
     }
 
-    // 坊主：ゴーンと鐘が鳴って、赤ちゃんが起きて泣いちゃう
+    // 坊主：ゴーンと鐘が鳴って、持っている札はぜんぶ場へ
     Sound.gong();
     $('#app').classList.add('shake-screen');
     setTimeout(function () { $('#app').classList.remove('shake-screen'); }, 500);
@@ -522,23 +429,8 @@
       { transform: T(el._shown.tx, el._shown.ty, 0, el._shown.S) }
     ], { duration: 420 });
     react(p, 'bouzu');
-    return wait(650).then(function () {
-      setBaby('cry'); Sound.cry();
-      return wait(700);
-    }).then(function () {
-      if (RULES.itemSaves && p.items.length) {
-        // おたすけ：アイテムで赤ちゃんがにっこり → 手札は守れる
-        var used = p.items.shift(); renderPlayer(p);
-        return flyItem(used, centerOf(p.itemsEl), babyEl).then(function () {
-          alive(id);
-          react(p, 'safe');
-          return calm(centerOf(babyEl));
-        }).then(function () {
-          alive(id);
-          return flyCardTo(el, $('#pool'));
-        }).then(function () { alive(id); state.pool += 1; renderPool(); });
-      }
-      // 手札はぜんぶゆりかごへ
+    return wait(1100).then(function () {
+      alive(id);
       var lost = p.cards;
       p.cards = 0; renderPlayer(p);
       return flyMinis(p.stackEl, $('#pool'), lost).then(function () {
@@ -548,9 +440,7 @@
       }).then(function () {
         alive(id);
         state.pool += 1; renderPool();
-        Sound.cry();
-        return soothe(p);
-      }).then(function () { alive(id); });
+      });
     });
   }
 
@@ -666,13 +556,12 @@
     Sound.unlock();
     runToken++;
     fx.innerHTML = '';
-    var players = [{ id: 'me', kind: 'me', cards: 0, items: [] }];
-    COM_ORDER.forEach(function (k) { if (selected[k]) players.push({ id: k, kind: 'com', cards: 0, items: [] }); });
+    var players = [{ id: 'me', kind: 'me', cards: 0 }];
+    COM_ORDER.forEach(function (k) { if (selected[k]) players.push({ id: k, kind: 'com', cards: 0 }); });
     state = { players: players, deck: CardArt.buildDeck(players.length), pool: 0, turn: 0, firstTurn: true, active: null, showScale: 1.4 };
     show('game');
     renderSeats();
     renderPool();
-    setBaby('sleep');
     layout();
     loop(runToken);
   }
@@ -703,7 +592,6 @@
     runToken++;
     if (state && state.active && state.active._cleanup) state.active._cleanup();
     fx.innerHTML = '';
-    babyEl.classList.remove('soothe-me');
     show('title');
   }
 

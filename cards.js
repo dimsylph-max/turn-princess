@@ -182,54 +182,6 @@ window.CardArt = (function () {
   }
 
   // お世話アイテム
-  var ITEMS = {
-    milk: { name: 'ミルク', svg:
-      '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 4 q3 -3 6 0 l1 5 h-8 z" fill="#f2b49b"/>' +
-      '<rect x="13" y="9" width="14" height="5" rx="2" fill="#2b6fd6"/>' +
-      '<path d="M13.5 14 h13 l1 20 q0 3 -3 3 h-9 q-3 0 -3 -3 z" fill="#fff" stroke="#9fb6cf" stroke-width="1.5"/>' +
-      '<path d="M13.2 22 h13.6 l.6 12 q0 2 -2 2 h-10.8 q-2 0 -2 -2 z" fill="#f6efe0"/>' +
-      '<g stroke="#9fb6cf" stroke-width="1.2"><path d="M14 19 h4"/><path d="M14 25 h4"/><path d="M14 31 h4"/></g></svg>' },
-    omutsu: { name: 'おむつ', svg:
-      '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 11 h32 v5 q-4 1 -6 6 q-2 9 -10 11 q-8 -2 -10 -11 q-2 -5 -6 -6 z" fill="#fff" stroke="#c9b48a" stroke-width="1.5" stroke-linejoin="round"/>' +
-      '<rect x="5" y="12" width="6" height="4" rx="1.5" fill="#f2c200"/><rect x="29" y="12" width="6" height="4" rx="1.5" fill="#f2c200"/>' +
-      '<circle cx="20" cy="22" r="2.6" fill="#f6c9c4"/><circle cx="15" cy="19" r="1.6" fill="#cfe1f5"/><circle cx="25" cy="19" r="1.6" fill="#cfe1f5"/></svg>' },
-    fuku: { name: 'おようふく', svg:
-      '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 5 q6 5 12 0 l8 6 l-4 6 l-3 -2 l4 20 h-22 l4 -20 l-3 2 l-4 -6 z" fill="#f6c9c4" stroke="#d98f86" stroke-width="1.5" stroke-linejoin="round"/>' +
-      '<path d="M11 33 q4.5 3 9 0 q4.5 3 9 0" fill="none" stroke="#d98f86" stroke-width="1.5"/><circle cx="20" cy="13" r="2.5" fill="#e23b2e"/></svg>' }
-  };
-  var ITEM_KINDS = ['milk', 'omutsu', 'fuku'];
-
-  // ゆりかごの赤ちゃん
-  function baby() {
-    var face = {
-      sleep: '<path d="M106 62 q5 4 10 0" fill="none" stroke="#6d4a2f" stroke-width="2.4" stroke-linecap="round"/><path d="M126 62 q5 4 10 0" fill="none" stroke="#6d4a2f" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<ellipse cx="121" cy="74" rx="3" ry="2.2" fill="#c97f6c"/>' +
-        '<g class="zzz" fill="#9a8a6a" font-size="13" font-weight="700" font-family="sans-serif"><text x="150" y="40">z</text><text x="160" y="28" font-size="10">z</text></g>',
-      happy: '<circle cx="111" cy="62" r="3.4" fill="#4a3a2a"/><circle cx="131" cy="62" r="3.4" fill="#4a3a2a"/>' +
-        '<path d="M112 71 Q121 82 130 71 Z" fill="#c4574a"/>',
-      cry: '<path d="M105 59 l8 4 l-8 4" fill="none" stroke="#4a3a2a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="M137 59 l-8 4 l8 4" fill="none" stroke="#4a3a2a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<ellipse cx="121" cy="76" rx="7" ry="6" fill="#c4574a"/>' +
-        '<path class="tear" d="M101 68 q-4 8 0 11 q4 -3 0 -11 z" fill="#8ec5ee"/><path class="tear t2" d="M141 68 q-4 8 0 11 q4 -3 0 -11 z" fill="#8ec5ee"/>'
-    };
-    var faces = '';
-    for (var k in face) faces += '<g class="bface bface-' + k + '">' + face[k] + '</g>';
-    return '<svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      '<ellipse cx="110" cy="142" rx="88" ry="6" fill="#e9dcb8"/>' +
-      '<path d="M18 74 Q22 18 82 12 L90 74 Z" fill="#f3b7b0"/>' +
-      '<path d="M30 70 Q34 32 76 24" fill="none" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>' +
-      '<g transform="translate(0,-14)"><circle cx="121" cy="64" r="26" fill="#fde6d2"/>' +
-      '<path d="M114 40 q4 -8 10 -2 q-2 -7 6 -6" fill="none" stroke="#b07a52" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<ellipse cx="103" cy="72" rx="5" ry="3.5" fill="#f2b49b" opacity=".75"/><ellipse cx="139" cy="72" rx="5" ry="3.5" fill="#f2b49b" opacity=".75"/>' +
-      faces + '</g>' +
-      '<path d="M18 74 Q18 140 110 140 Q202 140 202 74 Z" fill="#f6c9c4"/>' +
-      '<path d="M78 82 Q120 70 196 80 L194 96 Q130 108 80 98 Z" fill="#cfe1f5"/>' +
-      '<g fill="none" stroke="#e7a9a1" stroke-width="2"><path d="M40 92 Q110 118 182 92"/><path d="M50 112 Q110 132 170 112"/></g>' +
-      '<rect x="12" y="68" width="196" height="12" rx="6" fill="#efb2aa"/>' +
-      '</svg>';
-  }
-
-  // 1デッキ分の札を作る（人数に応じて枚数を変える）
   function buildDeck(players) {
     var total = 8 + 8 * players;
     var hime = Math.round(total * 0.15);
@@ -250,9 +202,6 @@ window.CardArt = (function () {
     front: function (card) { return frame(ART[card.art]); },
     back: back,
     plainBack: plainBack,
-    baby: baby,
-    ITEMS: ITEMS,
-    ITEM_KINDS: ITEM_KINDS,
     buildDeck: buildDeck
   };
 })();
