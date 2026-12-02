@@ -1,6 +1,6 @@
 // オフライン用：まずネットから取りに行き、だめなら保存しておいたものを出す
 // （更新がすぐ届くように「ネット優先」にしている）
-var CACHE = 'turn-princess-v2';
+var CACHE = 'turn-princess-v3';
 var FILES = ['./', 'index.html', 'style.css', 'cards.js', 'game.js', 'manifest.webmanifest',
   'assets/sil-usagi.png', 'assets/sil-kuma.png', 'assets/sil-kitsune.png',
   'assets/com-usagi.webp', 'assets/com-kuma.webp', 'assets/com-kitsune.webp',
