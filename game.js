@@ -272,7 +272,7 @@
 
   // ===== めくり演出の本体：お辞儀 → 浮いて空中でくるくる → 着地で絵が浮かぶ =====
   function floatAndFlip(el, s, from, speed) {
-    if (window.CardFlip) return flipWithEntry(el);
+    if (window.CardFlip && !window.__flipBroken) return flipWithEntry(el, s, from, speed);
     var card = el._card, id = runToken;
     from = from || { x: 0, y: 0, r: 0, sc: 1 };
     speed = speed || 1;
@@ -343,7 +343,7 @@
 
   // ===== 試し：ほかの案の演出（URLに ?flip=claude / muse / gemini を付けたときだけ） =====
   // 卓の上に案の舞台を重ねてめくり、終わったら見せ札の位置で本体の札に入れ替える
-  function flipWithEntry(el) {
+  function flipWithEntry(el, s, from, speed) {
     var card = el._card, id = runToken;
     stopIdleFace(el);
     el._flying = true;
@@ -353,10 +353,24 @@
     host.className = 'cf-host';
     host.style.cssText = 'position:fixed;left:' + tr.left + 'px;top:' + tr.top + 'px;width:' + tr.width + 'px;height:' + tr.height + 'px;pointer-events:none;';
     fx.appendChild(host);
-    try { window.CardFlip.reset(host); } catch (e) {}
-    return Promise.resolve(window.CardFlip.play(host, { result: card.type, pattern: 'random' })).then(function () {
+    var played = Promise.resolve().then(function () {
+      try { window.CardFlip.reset(host); } catch (e) {}
+      return window.CardFlip.play(host, { result: card.type, pattern: 'random' });
+    });
+    // 12秒たっても終わらない・エラーになったら、その案はあきらめていつもの演出で続ける（ゲームを止めない）
+    var limit = new Promise(function (res, rej) { setTimeout(function () { rej(new Error('timeout')); }, 12000); });
+    return Promise.race([played, limit]).then(function () {
       alive(id);
       return wait(500);
+    }, function (e) {
+      if (e === ABORT) throw e;
+      host.remove();
+      el.style.opacity = '';
+      window.__flipBroken = true;
+      var badge = document.getElementById('flipBadge');
+      if (badge) badge.textContent += '（うまく動かず、いつもの演出にもどしました）';
+      alive(id);
+      return floatAndFlip(el, s || 0.6, from, speed).then(function () { throw 'fallback-done'; });
     }).then(function () {
       var t = showTarget(el);
       el._front.classList.remove('veiled');
@@ -370,7 +384,10 @@
         alive(id);
         el._shown = t;
       });
-    }, function (e) { host.remove(); el.style.opacity = ''; throw e; });
+    }).catch(function (e) {
+      if (e === 'fallback-done') return;
+      host.remove(); el.style.opacity = ''; throw e;
+    });
   }
 
   // 表向きの札を、だれかの手札（または場）へ飛ばす
