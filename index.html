@@ -96,6 +96,14 @@
   (function () {
     var m = location.search.match(/[?&]flip=(claude|muse|gemini)\b/);
     if (!m) return;
+    // 試し中の目印と、読み込みエラーの表示（どの案で試しているか分かるように）
+    window.addEventListener('error', function (e) { window.__flipErr = (e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno; });
+    window.addEventListener('DOMContentLoaded', function () {
+      var b = document.createElement('div');
+      b.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99;font:11px sans-serif;color:#7a652f;background:rgba(255,253,246,.85);border:1px solid #c9a94f;border-radius:8px;padding:2px 6px;pointer-events:none';
+      b.textContent = '試し：' + m[1] + (window.CardFlip ? '' : '（読み込めず）') + (window.__flipErr ? ' ' + window.__flipErr : '');
+      document.body.appendChild(b);
+    });
     if (m[1] === 'gemini') document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
     document.write('<script src="entries/lib/' + m[1] + '.js"><\/script>');
   })();
