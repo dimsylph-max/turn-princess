@@ -91,6 +91,15 @@
 <!-- 飛んでいくカード・キラキラはここに描く -->
 <div id="fx" aria-hidden="true"></div>
 
+<script>
+  // 試し：?flip=claude / muse / gemini で、その案のめくり演出に差し替える（付けなければいつもどおり）
+  (function () {
+    var m = location.search.match(/[?&]flip=(claude|muse|gemini)\b/);
+    if (!m) return;
+    if (m[1] === 'gemini') document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    document.write('<script src="entries/lib/' + m[1] + '.js"><\/script>');
+  })();
+</script>
 <script src="cards.js"></script>
 <script src="game.js"></script>
 </body>

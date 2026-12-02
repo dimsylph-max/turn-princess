@@ -272,6 +272,7 @@
 
   // ===== めくり演出の本体：お辞儀 → 浮いて空中でくるくる → 着地で絵が浮かぶ =====
   function floatAndFlip(el, s, from, speed) {
+    if (window.CardFlip) return flipWithEntry(el);
     var card = el._card, id = runToken;
     from = from || { x: 0, y: 0, r: 0, sc: 1 };
     speed = speed || 1;
@@ -338,6 +339,38 @@
         { transform: endM }
       ], { duration: 260, easing: 'cubic-bezier(.3,1.6,.5,1)' });
     }).then(function () { alive(id); el._shown = t; });
+  }
+
+  // ===== 試し：ほかの案の演出（URLに ?flip=claude / muse / gemini を付けたときだけ） =====
+  // 卓の上に案の舞台を重ねてめくり、終わったら見せ札の位置で本体の札に入れ替える
+  function flipWithEntry(el) {
+    var card = el._card, id = runToken;
+    stopIdleFace(el);
+    el._flying = true;
+    el.style.opacity = '0';
+    var tr = rect($('#table'));
+    var host = document.createElement('div');
+    host.className = 'cf-host';
+    host.style.cssText = 'position:fixed;left:' + tr.left + 'px;top:' + tr.top + 'px;width:' + tr.width + 'px;height:' + tr.height + 'px;pointer-events:none;';
+    fx.appendChild(host);
+    try { window.CardFlip.reset(host); } catch (e) {}
+    return Promise.resolve(window.CardFlip.play(host, { result: card.type, pattern: 'random' })).then(function () {
+      alive(id);
+      return wait(500);
+    }).then(function () {
+      var t = showTarget(el);
+      el._front.classList.remove('veiled');
+      el._mover.style.transform = T(t.tx, t.ty, 0, t.S);
+      el._spinner.style.transform = R(0, 180);
+      el.classList.add('airborne');
+      play(host, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
+      return play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 320 }).then(function () {
+        el.style.opacity = '';
+        host.remove();
+        alive(id);
+        el._shown = t;
+      });
+    }, function (e) { host.remove(); el.style.opacity = ''; throw e; });
   }
 
   // 表向きの札を、だれかの手札（または場）へ飛ばす
