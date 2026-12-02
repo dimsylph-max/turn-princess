@@ -39,6 +39,7 @@
   var fx = $('#fx');
   var deckEl = $('#deck');
   var babyEl = $('#baby');
+  babyEl.innerHTML = CardArt.baby();
   var BACK = CardArt.back();
   var PLAIN = CardArt.plainBack();
   var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5 L14.8 8.6 L21.5 9.3 L16.5 13.8 L17.9 20.5 L12 17.1 L6.1 20.5 L7.5 13.8 L2.5 9.3 L9.2 8.6 Z" fill="#f2c200" stroke="#c99a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
