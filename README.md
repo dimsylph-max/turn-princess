@@ -26,3 +26,5 @@
 - Build output directory：`/`
 
 mainへのpushで本番、ほかのブランチへのpushでプレビューURLが自動で作られる。
+- 本番URL：https://turn-princess.pages.dev/ （mainの中身を表示）
+- アイコンやJSを直したら `sw.js` の `CACHE` の番号を上げると、ホーム画面のアプリにも反映されやすい
