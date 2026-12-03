@@ -92,9 +92,9 @@
 <div id="fx" aria-hidden="true"></div>
 
 <script>
-  // 試し：?flip=claude / muse / gemini で、その案のめくり演出に差し替える（付けなければいつもどおり）
+  // 試し：?flip=claude / muse / gemini / grok で、その案のめくり演出に差し替える（付けなければいつもどおり）
   (function () {
-    var m = location.search.match(/[?&]flip=(claude|muse|gemini)\b/);
+    var m = location.search.match(/[?&]flip=(claude|muse|gemini|grok)\b/);
     if (!m) return;
     // 試し中の目印と、読み込みエラーの表示（どの案で試しているか分かるように）
     window.addEventListener('error', function (e) { window.__flipErr = (e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno; });
