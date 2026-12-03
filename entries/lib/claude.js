@@ -1,6 +1,6 @@
 // Claude案 — ゲーム本体の「めくり演出」（2026-12-03 採用）。entries/claude.html から抜き出し、ゲーム用に手を入れたもの
 // ゲーム用の追加：play の opts に geom（位置と大きさ）/ frontHTML（表の絵）/ speed（速さ）/ ingame（暗幕を半透明に）
-//                CardFlip.backHTML()（裏の絵）・setMuted()（おとON/OFF）
+//                CardFlip.backHTML()（裏の絵）・frontHTML(kind)（表の絵）・setMuted()（おとON/OFF）
 /* =====================================================================
    CardFlip — 魔法で目を覚まして、浮いて、めくれる札
    使い方：
@@ -785,7 +785,9 @@
     unlockSound: function () { Sound.unlock(); },
     setMuted: function (b) { Sound.setMuted(b); },
     // 裏の絵（寝ている札。顔はまだない）。グラデーションの定義もここで用意する
-    backHTML: function () { if (document.body) injectOnce(); return backSVG(false); }
+    backHTML: function () { if (document.body) injectOnce(); return backSVG(false); },
+    // 表の絵（ゲームでは姫と坊主の「特別な札」に使う）。'hime' / 'bouzu' / 'tori' など
+    frontHTML: function (kind) { if (document.body) injectOnce(); return FRONTS[kind] || ''; }
   };
 })();
 
