@@ -92,10 +92,12 @@
 <div id="fx" aria-hidden="true"></div>
 
 <script>
-  // 試し：?flip=claude / muse / gemini / grok で、その案のめくり演出に差し替える（付けなければいつもどおり）
+  // めくり演出：ふだんは Claude案（entries/lib/claude.js）。
+  // 試し：?flip=muse / gemini / grok でほかの案、?flip=classic で前の演出にもどす
   (function () {
-    var m = location.search.match(/[?&]flip=(claude|muse|gemini|grok)\b/);
-    if (!m) return;
+    var m = location.search.match(/[?&]flip=(claude|muse|gemini|grok|classic)\b/);
+    if (!m) { document.write('<script src="entries/lib/claude.js"><\/script>'); return; }
+    if (m[1] === 'classic') return;
     // 試し中の目印と、読み込みエラーの表示（どの案で試しているか分かるように）
     window.addEventListener('error', function (e) { window.__flipErr = (e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno; });
     window.addEventListener('DOMContentLoaded', function () {

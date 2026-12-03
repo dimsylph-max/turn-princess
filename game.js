@@ -36,6 +36,10 @@
   var deckEl = $('#deck');
   var BACK = CardArt.back();
   var PLAIN = CardArt.plainBack();
+  // めくり演出（Claude案）が読み込めていれば、山札と待っている札は「まだ寝ている札」の絵にする
+  var ENTRY = window.CardFlip && window.CardFlip.backHTML ? window.CardFlip : null;
+  var CARD_BACK = BACK;
+  if (ENTRY) { try { PLAIN = CARD_BACK = ENTRY.backHTML(); } catch (e) { ENTRY = null; } }
   var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5 L14.8 8.6 L21.5 9.3 L16.5 13.8 L17.9 20.5 L12 17.1 L6.1 20.5 L7.5 13.8 L2.5 9.3 L9.2 8.6 Z" fill="#f2c200" stroke="#c99a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
   var CROWN_SVG = '<svg viewBox="0 0 34 24"><path d="M3 21 L5 6 L11 13 L17 3 L23 13 L29 6 L31 21 Z" fill="#d9a81c" stroke="#b48712" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17" cy="3" r="2.6" fill="#e23b2e"/></svg>';
   var HAND_SVG = '<svg viewBox="0 0 48 48"><path d="M19 9 a4 4 0 0 1 8 0 v13 l6.5 1.2 a5 5 0 0 1 4 5.8 l-2 9.5 a6 6 0 0 1 -6 5 h-10 a6 6 0 0 1 -5 -3 l-6 -10 a3.5 3.5 0 0 1 5.4 -4.2 l5.1 4.4 z" fill="#fff" stroke="#5b4a2f" stroke-width="2.5" stroke-linejoin="round"/></svg>';
@@ -235,7 +239,7 @@
     el.className = 'flycard';
     el.dataset.expr = 'normal';
     el.innerHTML = '<div class="mover"><div class="spinner">' +
-      '<div class="face back">' + BACK + '</div>' +
+      '<div class="face back">' + CARD_BACK + '</div>' +
       '<div class="face front veiled"><div class="art">' + CardArt.front(card) + '</div><div class="shine"></div></div>' +
       '</div></div>';
     el._card = card;
@@ -341,32 +345,33 @@
     }).then(function () { alive(id); el._shown = t; });
   }
 
-  // ===== 試し：ほかの案の演出（URLに ?flip=claude / muse / gemini を付けたときだけ） =====
-  // 卓の上に案の舞台を重ねてめくり、終わったら見せ札の位置で本体の札に入れ替える
+  // ===== めくり演出（Claude案）。?flip=muse などで、ほかの案にも差し替えられる =====
+  // 画面に演出の舞台を重ねてめくり、終わったら見せ札の位置で本体の札に入れ替える
   function flipWithEntry(el, s, from, speed) {
     var card = el._card, id = runToken;
-    stopIdleFace(el);
-    el._flying = true;
-    el.style.opacity = '0';
-    var tr = rect($('#table'));
-    var host = document.createElement('div');
-    host.className = 'cf-host';
-    host.style.cssText = 'position:fixed;left:' + tr.left + 'px;top:' + tr.top + 'px;width:' + tr.width + 'px;height:' + tr.height + 'px;pointer-events:none;';
+    stopIdleFace(el); el._flying = true; el._entryFlip = true;
+    var r = rect(el), spot = centerOf($('#showspot'));
+    var host = document.createElement('div'); host.className = 'cf-host';
+    host.style.cssText = 'position:fixed;left:0;top:0;width:' + window.innerWidth + 'px;height:' + window.innerHeight + 'px;pointer-events:none;';
     fx.appendChild(host);
+    var opts = {
+      result: card.type, pattern: 'random', ingame: true,
+      // 札の位置と大きさを本体にそろえる（山札の上 → 見せ札の位置へ）
+      geom: { cx: r.left + r.width / 2, cy: r.top + r.height / 2, cw: r.width, peakCy: spot.y, ps: state.showScale },
+      frontHTML: CardArt.front(card),
+      speed: speed && speed < 1 ? speed : 1
+    };
     var played = Promise.resolve().then(function () {
       try { window.CardFlip.reset(host); } catch (e) {}
-      return window.CardFlip.play(host, { result: card.type, pattern: 'random' });
+      var pr = window.CardFlip.play(host, opts);
+      el.style.opacity = '0';
+      return pr;
     });
-    // 12秒たっても終わらない・エラーになったら、その案はあきらめていつもの演出で続ける（ゲームを止めない）
-    var limit = new Promise(function (res, rej) { setTimeout(function () { rej(new Error('timeout')); }, 12000); });
-    return Promise.race([played, limit]).then(function () {
-      alive(id);
-      return wait(500);
-    }, function (e) {
+    var limit = new Promise(function (res, rej) { setTimeout(function () { rej(new Error('timeout')); }, 15000); });
+    return Promise.race([played, limit]).then(function () { alive(id); return wait(200); },
+    function (e) {
       if (e === ABORT) throw e;
-      host.remove();
-      el.style.opacity = '';
-      window.__flipBroken = true;
+      host.remove(); el.style.opacity = ''; window.__flipBroken = true; el._entryFlip = false;
       var badge = document.getElementById('flipBadge');
       if (badge) badge.textContent += '（うまく動かず、いつもの演出にもどしました）';
       alive(id);
@@ -379,10 +384,7 @@
       el.classList.add('airborne');
       play(host, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
       return play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 320 }).then(function () {
-        el.style.opacity = '';
-        host.remove();
-        alive(id);
-        el._shown = t;
+        el.style.opacity = ''; host.remove(); alive(id); el._shown = t;
       });
     }).catch(function (e) {
       if (e === 'fallback-done') return;
@@ -441,17 +443,21 @@
 
     if (card.type === 'hime') {
       // 大当たり：やさしい光＋原色の紙吹雪
-      var size = c.h * 2.1;
-      var glow = document.createElement('div'); glow.className = 'glow';
-      var rays = document.createElement('div'); rays.className = 'rays';
-      [glow, rays].forEach(function (g) { g.style.width = g.style.height = size + 'px'; g.style.left = (c.x - size / 2) + 'px'; g.style.top = (c.y - size / 2) + 'px'; fx.insertBefore(g, fx.firstChild); });
-      play(glow, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
-      Sound.fanfare();
-      confetti(c.x, c.y, 28);
       react(p, 'hime');
-      var sparkle = setInterval(function () { particle('star', c.x + rand(-c.w * 0.6, c.w * 0.6), c.y + rand(-c.h * 0.55, c.h * 0.5), 0, rand(-10, 10), 900, { size: rand(10, 18) }); }, 120);
-      var cleanup = function () { clearInterval(sparkle); glow.remove(); rays.remove(); };
-      return wait(1300).then(function () {
+      // めくり演出（Claude案）が姫の光と紙吹雪をもう出しているときは、ここでは重ねない
+      var cleanup = function () {};
+      if (!el._entryFlip) {
+        var size = c.h * 2.1;
+        var glow = document.createElement('div'); glow.className = 'glow';
+        var rays = document.createElement('div'); rays.className = 'rays';
+        [glow, rays].forEach(function (g) { g.style.width = g.style.height = size + 'px'; g.style.left = (c.x - size / 2) + 'px'; g.style.top = (c.y - size / 2) + 'px'; fx.insertBefore(g, fx.firstChild); });
+        play(glow, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
+        Sound.fanfare();
+        confetti(c.x, c.y, 28);
+        var sparkle = setInterval(function () { particle('star', c.x + rand(-c.w * 0.6, c.w * 0.6), c.y + rand(-c.h * 0.55, c.h * 0.5), 0, rand(-10, 10), 900, { size: rand(10, 18) }); }, 120);
+        cleanup = function () { clearInterval(sparkle); glow.remove(); rays.remove(); };
+      }
+      return wait(el._entryFlip ? 500 : 1300).then(function () {
         alive(id);
         // 場の札をぜんぶもらう
         var got = state.pool;
@@ -469,17 +475,20 @@
     }
 
     // 坊主：ゴーンと鐘が鳴って、持っている札はぜんぶ場へ
-    Sound.gong();
-    $('#app').classList.add('shake-screen');
-    setTimeout(function () { $('#app').classList.remove('shake-screen'); }, 500);
-    play(el._mover, [
+    // めくり演出（Claude案）がゴーンとずっこけをもう見せているときは、鐘とゆれは重ねない
+    if (!el._entryFlip) {
+      Sound.gong();
+      $('#app').classList.add('shake-screen');
+      setTimeout(function () { $('#app').classList.remove('shake-screen'); }, 500);
+    }
+    if (!el._entryFlip) play(el._mover, [
       { transform: T(el._shown.tx, el._shown.ty, 0, el._shown.S) },
       { transform: T(el._shown.tx, el._shown.ty, -4, el._shown.S * 1.04) },
       { transform: T(el._shown.tx, el._shown.ty, 4, el._shown.S * 1.04) },
       { transform: T(el._shown.tx, el._shown.ty, 0, el._shown.S) }
     ], { duration: 420 });
     react(p, 'bouzu');
-    return wait(1100).then(function () {
+    return wait(el._entryFlip ? 600 : 1100).then(function () {
       alive(id);
       var lost = p.cards;
       p.cards = 0; renderPlayer(p);
@@ -604,6 +613,7 @@
   // ===== ゲームの流れ =====
   function startGame() {
     Sound.unlock();
+    if (window.CardFlip && window.CardFlip.unlockSound) { try { window.CardFlip.unlockSound(); window.CardFlip.setMuted && window.CardFlip.setMuted(!Sound.isOn()); } catch (e) {} }
     runToken++;
     fx.innerHTML = '';
     var players = [{ id: 'me', kind: 'me', cards: 0 }];
@@ -711,7 +721,12 @@
   $('#quitYes').addEventListener('click', function () { $('#confirm').hidden = true; quitToTitle(); });
   var soundBtn = $('#soundBtn');
   soundBtn.classList.toggle('off', !Sound.isOn());
-  soundBtn.addEventListener('click', function () { soundBtn.classList.toggle('off', !Sound.toggle()); });
+  soundBtn.addEventListener('click', function () {
+    var on = Sound.toggle();
+    soundBtn.classList.toggle('off', !on);
+    if (window.CardFlip && window.CardFlip.setMuted) window.CardFlip.setMuted(!on);
+  });
+  if (window.CardFlip && window.CardFlip.setMuted) window.CardFlip.setMuted(!Sound.isOn());
   window.addEventListener('resize', function () { if (state && $('#game').classList.contains('on')) layout(); });
   // ダブルタップでの拡大を止める（iPhone）
   document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });

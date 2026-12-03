@@ -1,4 +1,6 @@
-// Claude案 — entries/claude.html から抜き出したゲーム組み込み用（デモ画面は除く）。元を直したら作り直す
+// Claude案 — ゲーム本体の「めくり演出」（2026-12-03 採用）。entries/claude.html から抜き出し、ゲーム用に手を入れたもの
+// ゲーム用の追加：play の opts に geom（位置と大きさ）/ frontHTML（表の絵）/ speed（速さ）/ ingame（暗幕を半透明に）
+//                CardFlip.backHTML()（裏の絵）・setMuted()（おとON/OFF）
 /* =====================================================================
    CardFlip — 魔法で目を覚まして、浮いて、めくれる札
    使い方：
@@ -181,6 +183,9 @@
     '.cf-root{position:absolute;inset:0;overflow:hidden;pointer-events:none;' +
       'background:radial-gradient(ellipse 80% 55% at 50% 38%,#4b3a8e 0%,#2a2060 55%,#170f38 100%)}' +
     '.cf-root *{box-sizing:border-box}' +
+    '.cf-root.cf-ingame{background:radial-gradient(ellipse 75% 55% at 50% 42%,rgba(75,58,142,.62) 0%,rgba(42,32,96,.72) 55%,rgba(23,15,56,.8) 100%);animation:cfVeil .35s ease-out both}' +
+    '@keyframes cfVeil{from{opacity:0}to{opacity:1}}' +
+    '.cf-ingame .cf-deck,.cf-ingame .cf-floor{display:none}' +
     '.cf-vignette{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,transparent 55%,rgba(5,2,20,.55) 100%)}' +
     '.cf-floor{position:absolute;left:0;right:0;bottom:0;height:40%;background:radial-gradient(ellipse 55% 45% at 50% 55%,rgba(255,214,140,.22),transparent 70%)}' +
     '.cf-mote{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px 2px rgba(255,220,140,.7);opacity:.0;animation:cfMote 6s ease-in-out infinite}' +
@@ -229,8 +234,9 @@
 
   // ---------- 音（Web Audioで合成） ----------
   var Sound = (function () {
-    var ctx = null;
+    var ctx = null, muted = false;
     function ac() {
+      if (muted) return null;
       if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
       if (ctx.state === 'suspended') ctx.resume();
       return ctx;
@@ -255,7 +261,8 @@
       s.connect(f); f.connect(g); g.connect(c.destination); s.start(now); s.stop(now + dur);
     }
     return {
-      unlock: ac,
+      unlock: function () { var m = muted; muted = false; ac(); muted = m; },
+      setMuted: function (b) { muted = !!b; },
       magic: function () { [1318, 1568, 1976, 2349, 2637].forEach(function (f, i) { tone(f, i * 0.07, 0.5, 'sine', 0.06); }); },
       wake: function () { tone(660, 0, 0.12, 'sine', 0.12, 990); tone(990, 0.1, 0.14, 'sine', 0.1, 1320); },
       rise: function () { noise(0, 0.7, 400, 2400, 0.08); },
@@ -339,11 +346,13 @@
     var r = this.c.getBoundingClientRect();
     var W = r.width || 320, H = r.height || 480;
     var cw = Math.min(W * 0.4, H * 0.3, 200), ch = cw * 1.4;
+    var g = this.geom;
+    if (g) cw = g.cw, ch = cw * 1.4;
     this.W = W; this.H = H; this.cw = cw; this.ch = ch;
-    this.deckCx = W / 2; this.deckCy = H - ch / 2 - Math.max(16, H * 0.05);
-    var peakCy = H * 0.4;
+    this.deckCx = g ? g.cx : W / 2; this.deckCy = g ? g.cy : H - ch / 2 - Math.max(16, H * 0.05);
+    var peakCy = g ? g.peakCy : H * 0.4;
     this.peakY = peakCy - this.deckCy;
-    this.PS = clamp((H * 0.5) / ch, 1.05, 1.5);
+    this.PS = g ? g.ps : clamp((H * 0.5) / ch, 1.05, 1.5);
     var left = this.deckCx - cw / 2, top = this.deckCy - ch / 2;
     [this.deck, this.card].forEach(function (el) { el.style.width = cw + 'px'; el.style.height = ch + 'px'; el.style.left = left + 'px'; el.style.top = top + 'px'; });
     var sw = cw * 1.3, sh = cw * 0.32;
@@ -392,6 +401,7 @@
   Stage.prototype.tween = function (tok, dur, fn, ease) {
     var self = this;
     ease = ease || E.lin;
+    dur = dur * (this.k || 1);
     return new Promise(function (res, rej) {
       var t0 = performance.now();
       function step(now) {
@@ -406,7 +416,7 @@
   };
   Stage.prototype.wait = function (tok, ms) {
     var self = this;
-    return new Promise(function (res, rej) { setTimeout(function () { if (tok !== self.token) rej(ABORT); else res(); }, ms); });
+    return new Promise(function (res, rej) { setTimeout(function () { if (tok !== self.token) rej(ABORT); else res(); }, ms * (self.k || 1)); });
   };
 
   // ---------- 粒子 ----------
@@ -460,12 +470,15 @@
     if (['hime', 'bouzu', 'normal'].indexOf(result) < 0) result = 'normal';
     var pattern = opts.pattern;
     if (!pattern || pattern === 'random' || 'ABCD'.indexOf(pattern) < 0) pattern = 'ABCD'.charAt(Math.floor(Math.random() * 4));
+    this.geom = opts.geom || null;
+    this.k = opts.speed || 1;
+    this.root.classList.toggle('cf-ingame', !!opts.ingame);
     if (this.shown || this.token > 0 && this.playing) this.reset();
     this.reset();
     var tok = this.token;
     this.playing = true;
     Sound.unlock();
-    this.frontArt.innerHTML = result === 'normal' ? FRONTS[NORMALS[Math.floor(Math.random() * NORMALS.length)]] : FRONTS[result];
+    this.frontArt.innerHTML = opts.frontHTML || (result === 'normal' ? FRONTS[NORMALS[Math.floor(Math.random() * NORMALS.length)]] : FRONTS[result]);
 
     var chain = this.magic(tok)
       .then(function () { return self.born(tok); })
@@ -769,7 +782,10 @@
   window.CardFlip = {
     play: function (container, opts) { return stageOf(container).play(opts); },
     reset: function (container) { stageOf(container).reset(); },
-    unlockSound: function () { Sound.unlock(); }
+    unlockSound: function () { Sound.unlock(); },
+    setMuted: function (b) { Sound.setMuted(b); },
+    // 裏の絵（寝ている札。顔はまだない）。グラデーションの定義もここで用意する
+    backHTML: function () { if (document.body) injectOnce(); return backSVG(false); }
   };
 })();
 
