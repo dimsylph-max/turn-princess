@@ -215,11 +215,22 @@
   }
 
   // ===== 山札とレイアウト =====
+  // 画面の大きさに合わせた拡大率（iPhoneは1のまま、iPadは最大1.6倍）
+  function applyUiScale() {
+    var u = clamp(Math.min(window.innerWidth / 430, window.innerHeight / 820), 1, 1.6);
+    document.documentElement.style.setProperty('--u', u);
+    document.documentElement.classList.toggle('big-screen', u > 1.02);
+    return u;
+  }
+  applyUiScale();
+  window.addEventListener('resize', applyUiScale);
+
   function layout() {
+    var u = applyUiScale();
     var table = $('#table');
     var tr = rect(table);
     if (!tr.height) return;
-    var cw = clamp(Math.min(window.innerWidth * 0.27, (tr.height - 100) / (1.4 * 2.25)), 70, 120);
+    var cw = clamp(Math.min(window.innerWidth * 0.27, (tr.height - 100 * u) / (1.4 * 2.25)), 70, 120 * u);
     document.documentElement.style.setProperty('--cw', cw + 'px');
     var ch = cw * 1.4;
     var fieldBottom = rect($('#field')).bottom - tr.top;

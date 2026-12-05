@@ -10,6 +10,7 @@
   --red: #e23b2e;
   --blue: #2b6fd6;
   --yellow: #f2c200;
+  --u: 1;                  /* 大きい画面（iPadなど）での拡大率。JSが画面に合わせて上書き */
   --cw: 100px;              /* 山札のカードの幅（JSが画面に合わせて上書き） */
   --ch: calc(var(--cw) * 1.4);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -29,7 +30,7 @@ body {
 }
 button { font-family: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-#app { position: relative; height: 100%; height: 100dvh; max-width: 520px; margin: 0 auto; }
+#app { position: relative; height: 100%; height: 100dvh; max-width: calc(520px * var(--u)); margin: 0 auto; }
 .screen { position: absolute; inset: 0; display: none; }
 .screen.on { display: flex; }
 
@@ -264,3 +265,37 @@ button { font-family: inherit; color: inherit; touch-action: manipulation; curso
   .seat .who { height: 50px; } .seat .who img { max-height: 50px; }
   .logo .big { font-size: 28px; }
 }
+
+/* ---------- iPadなど大きい画面：部品をまとめて大きくする（--u はJSが計算） ---------- */
+.big-screen .icon-btn { width: calc(40px * var(--u)); height: calc(40px * var(--u)); }
+.big-screen .seats { padding: 0 calc(44px * var(--u)); gap: calc(4px * var(--u)); }
+.big-screen .seat { max-width: calc(120px * var(--u)); }
+.big-screen .seat .who { height: calc(64px * var(--u)); }
+.big-screen .seat .who img { max-height: calc(64px * var(--u)); max-width: calc(76px * var(--u)); }
+.big-screen .seat-info { min-height: calc(30px * var(--u)); }
+.big-screen .stack, .big-screen .stack i { width: calc(22px * var(--u)); height: calc(30px * var(--u)); }
+.big-screen .count { font-size: calc(20px * var(--u)); }
+.big-screen .bubble { font-size: calc(20px * var(--u)); }
+.big-screen .field { height: calc(64px * var(--u)); }
+.big-screen .pool-card { width: calc(30px * var(--u)); height: calc(42px * var(--u)); }
+.big-screen .pool b { font-size: calc(22px * var(--u)); }
+.big-screen .me { padding: calc(6px * var(--u)) calc(14px * var(--u)); gap: calc(14px * var(--u)); }
+.big-screen .me .badge { font-size: calc(16px * var(--u)); }
+.big-screen .me .badge svg { width: calc(26px * var(--u)); height: calc(26px * var(--u)); }
+.big-screen .me .stack, .big-screen .me .stack i { width: calc(28px * var(--u)); height: calc(39px * var(--u)); }
+.big-screen .me .count { font-size: calc(26px * var(--u)); }
+.big-screen .logo span { font-size: calc(18px * var(--u)); }
+.big-screen .logo .big { font-size: calc(34px * var(--u)); }
+.big-screen .title-card { width: calc(170px * var(--u)); }
+.big-screen .pick-label { font-size: calc(13px * var(--u)); }
+.big-screen .pick { gap: calc(14px * var(--u)); }
+.big-screen .pick-com { width: calc(84px * var(--u)); height: calc(96px * var(--u)); }
+.big-screen .btn-main { font-size: calc(22px * var(--u)); padding: calc(16px * var(--u)) calc(52px * var(--u)); }
+.big-screen .btn-sub { font-size: calc(15px * var(--u)); }
+.big-screen .result-title { font-size: calc(28px * var(--u)); }
+.big-screen .ranking { width: min(100%, calc(360px * var(--u))); }
+.big-screen .ranking .pic { width: calc(64px * var(--u)); height: calc(64px * var(--u)); }
+.big-screen .ranking .name { font-size: calc(17px * var(--u)); }
+.big-screen .ranking .num { font-size: calc(26px * var(--u)); }
+.big-screen .hand { width: calc(54px * var(--u)); height: calc(54px * var(--u)); }
+.big-screen .minicard { width: calc(22px * var(--u)); height: calc(30px * var(--u)); }
