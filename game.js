@@ -657,7 +657,7 @@
     COM_ORDER.forEach(function (k) { if (selected[k]) players.push({ id: k, kind: 'com', cards: 0 }); });
     state = { players: players, deck: CardArt.buildDeck(players.length), pool: 0, turn: 0, firstTurn: true, active: null, showScale: 1.4 };
     // 確認用：?test=hime で姫の札を先にめくれるように山の上へ集める
-    if (/[?&]test=hime\b/.test(location.search)) state.deck.sort(function (x, y) { return (x.type === 'hime') - (y.type === 'hime'); });
+    if (/[?&]test=[a-z,]*hime/.test(location.search)) state.deck.sort(function (x, y) { return (x.type === 'hime') - (y.type === 'hime'); });
     show('game');
     renderSeats();
     renderPool();
@@ -703,10 +703,12 @@
       { opacity: 0, transform: 'translate(-50%,-60%) scale(1)' }
     ], { duration: 1100, easing: 'ease-out' }).then(function () { b.remove(); });
   }
+  // 確認用：?test=slow で演出の文字と光をゆっくりにする
+  var SLOW = /[?&]test=slow\b/.test(location.search) ? 5 : 1;
   // 姫札の上を光の帯がすっと横切る
   function shine(c) {
     var box = document.createElement('div');
-    box.className = 'shine';
+    box.className = 'hime-shine';
     box.style.left = (c.x - c.w / 2) + 'px'; box.style.top = (c.y - c.h / 2) + 'px';
     box.style.width = c.w + 'px'; box.style.height = c.h + 'px';
     box.style.borderRadius = (c.w * 0.07) + 'px';
@@ -714,7 +716,7 @@
     fx.appendChild(box);
     var go = function (delay) {
       return play(band, [{ transform: 'translateX(-120%) skewX(-20deg)' }, { transform: 'translateX(320%) skewX(-20deg)' }],
-        { duration: 650, delay: delay, easing: 'ease-in-out' });
+        { duration: 650 * SLOW, delay: delay, easing: 'ease-in-out' });
     };
     go(80).then(function () { return go(250); }).then(function () { box.remove(); }, function () { box.remove(); });
   }
@@ -731,7 +733,7 @@
       { offset: 0.3, opacity: 1, transform: 'translate(-50%,-50%) rotate(' + r + 'deg) scale(1)' },
       { offset: 0.8, opacity: 1, transform: 'translate(-50%,-60%) rotate(' + r + 'deg) scale(1)' },
       { opacity: 0, transform: 'translate(-50%,-75%) rotate(' + r + 'deg) scale(.95)' }
-    ], { duration: 1200, easing: 'ease-out' }).then(function () { w.remove(); }, function () { w.remove(); });
+    ], { duration: 1200 * SLOW, easing: 'ease-out' }).then(function () { w.remove(); }, function () { w.remove(); });
   }
   function onAbort(e) { if (e !== ABORT) console.error(e); }
 
