@@ -183,7 +183,7 @@
         p.seatEl = me;
       } else {
         var d = document.createElement('div');
-        d.className = 'seat';
+        d.className = 'seat seat-' + p.id;
         d.innerHTML = '<div class="who"><img src="assets/sil-' + p.id + '.png" alt="' + COMS[p.id].name + '"></div>' +
           '<div class="seat-info"><div class="stack"></div><span class="count">0</span></div>';
         seats.appendChild(d);
@@ -467,6 +467,9 @@
     var c = centerOf(el._spinner);
     // テーマ（?theme=a〜c）のめくれた瞬間のエフェクト
     if (window.Theme && window.Theme.key) { try { window.Theme.reveal(fx, window.Theme.key, c.x, c.y, c.w, c.h, card.type); } catch (e) {} }
+    // 姫札はキラッと光が走る／姫と坊主はオノマトペを大きく出す（どのテーマでも）
+    if (card.type === 'hime') { shine(c); popWord('キラッ！', 'hime', c); }
+    else if (card.type === 'bouzu') popWord('あらら〜', 'bouzu', c);
     if (card.type === 'normal') {
       react(p, 'normal');
       return wait(el._comFlip ? 250 : 600).then(function () { return flyCardTo(el, p.stackEl); })
@@ -699,6 +702,36 @@
       { offset: 0.85, opacity: 1, transform: 'translate(-50%,-50%) scale(1)' },
       { opacity: 0, transform: 'translate(-50%,-60%) scale(1)' }
     ], { duration: 1100, easing: 'ease-out' }).then(function () { b.remove(); });
+  }
+  // 姫札の上を光の帯がすっと横切る
+  function shine(c) {
+    var box = document.createElement('div');
+    box.className = 'shine';
+    box.style.left = (c.x - c.w / 2) + 'px'; box.style.top = (c.y - c.h / 2) + 'px';
+    box.style.width = c.w + 'px'; box.style.height = c.h + 'px';
+    box.style.borderRadius = (c.w * 0.07) + 'px';
+    var band = document.createElement('i'); box.appendChild(band);
+    fx.appendChild(box);
+    var go = function (delay) {
+      return play(band, [{ transform: 'translateX(-120%) skewX(-20deg)' }, { transform: 'translateX(320%) skewX(-20deg)' }],
+        { duration: 650, delay: delay, easing: 'ease-in-out' });
+    };
+    go(80).then(function () { return go(250); }).then(function () { box.remove(); }, function () { box.remove(); });
+  }
+  // 札の左上に「キラッ！」「あらら〜」をぽんと出す
+  function popWord(text, kind, c) {
+    var w = document.createElement('div');
+    w.className = 'pop-word pop-' + kind; w.textContent = text;
+    w.style.left = (c.x - c.w * 0.18) + 'px'; w.style.top = (c.y - c.h * 0.5) + 'px';
+    fx.appendChild(w);
+    var r = kind === 'hime' ? -10 : 8;
+    play(w, [
+      { opacity: 0, transform: 'translate(-50%,-50%) rotate(' + r + 'deg) scale(.4)' },
+      { offset: 0.18, opacity: 1, transform: 'translate(-50%,-50%) rotate(' + r + 'deg) scale(1.15)' },
+      { offset: 0.3, opacity: 1, transform: 'translate(-50%,-50%) rotate(' + r + 'deg) scale(1)' },
+      { offset: 0.8, opacity: 1, transform: 'translate(-50%,-60%) rotate(' + r + 'deg) scale(1)' },
+      { opacity: 0, transform: 'translate(-50%,-75%) rotate(' + r + 'deg) scale(.95)' }
+    ], { duration: 1200, easing: 'ease-out' }).then(function () { w.remove(); }, function () { w.remove(); });
   }
   function onAbort(e) { if (e !== ABORT) console.error(e); }
 

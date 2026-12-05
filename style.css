@@ -309,3 +309,14 @@ button { font-family: inherit; color: inherit; touch-action: manipulation; curso
 .big-screen .deck-num b { font-size: calc(24px * var(--u)); }
 /* 「もう いちまい！」 */
 .banner { position: fixed; left: 50%; top: 42%; z-index: 30; white-space: nowrap; font-size: calc(34px * var(--u)); font-weight: 800; letter-spacing: .08em; color: #fff; text-shadow: 0 2px 0 #d9a81c, 0 0 18px rgba(255, 190, 220, .9), 0 4px 10px rgba(91, 74, 47, .35); pointer-events: none; }
+
+/* 姫札の上を走る光の帯 */
+.shine { position: fixed; z-index: 29; overflow: hidden; pointer-events: none; }
+.shine i { position: absolute; top: -10%; left: 0; width: 38%; height: 120%;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.75) 45%, rgba(255,246,200,.85) 55%, rgba(255,255,255,0));
+  mix-blend-mode: screen; transform: translateX(-120%) skewX(-20deg); }
+/* オノマトペ（キラッ！／あらら〜） */
+.pop-word { position: fixed; z-index: 31; white-space: nowrap; pointer-events: none; font-weight: 900; letter-spacing: .04em;
+  font-size: calc(30px * var(--u)); transform: translate(-50%,-50%); opacity: 0; }
+.pop-hime { color: #ff6fa8; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 3px 0 #ffd54a, 0 0 14px rgba(255,214,90,.9), 0 4px 10px rgba(91,74,47,.3); }
+.pop-bouzu { color: #8a7fc4; -webkit-text-stroke: 1.5px #fff; text-shadow: 0 3px 0 #c9c1ea, 0 4px 10px rgba(91,74,47,.25); }

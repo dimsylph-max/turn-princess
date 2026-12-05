@@ -54,6 +54,7 @@
     } else {
       var r = el('div', 'trainbow'); r.innerHTML = RAINBOW; d.appendChild(r);
       for (i = 0; i < 2; i++) { s = el('div', 'tcloud', 'top:' + (10 + i * 22) + '%;width:' + (110 - i * 20) + 'px;animation-duration:' + (50 + i * 20) + 's;animation-delay:' + (-i * 25) + 's;opacity:.85'); s.innerHTML = CLOUD; d.appendChild(s); }
+      for (i = 0; i < 10; i++) d.appendChild(el('i', 'tspark', 'left:' + rand(3, 95) + '%;top:' + rand(4, 60) + '%;font-size:' + rand(9, 16) + 'px;animation-delay:' + rand(0, 3) + 's;animation-duration:' + rand(2, 4) + 's'));
       for (i = 0; i < 12; i++) { s = rand(14, 38); d.appendChild(el('i', 'tbubble', 'left:' + rand(2, 94) + '%;width:' + s + 'px;height:' + s + 'px;animation-duration:' + rand(10, 18) + 's;animation-delay:' + (-rand(0, 18)) + 's;--sx:' + rand(-30, 30) + 'px')); }
     }
     container.insertBefore(d, container.firstChild);
