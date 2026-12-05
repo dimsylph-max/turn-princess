@@ -43,24 +43,24 @@
   }
   // 大きな目：まつげ・二つのハイライトつき
   function eye(cx, cy, iris, flip) {
-    var s = flip ? -1 : 1;
-    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="9" ry="11.5" fill="#fff"/>' +
-      '<ellipse cx="' + cx + '" cy="' + (cy + 1) + '" rx="7.6" ry="10" fill="url(#' + iris + ')"/>' +
-      '<ellipse cx="' + cx + '" cy="' + (cy + 2) + '" rx="3.6" ry="5" fill="#1a1230"/>' +
+    var s = flip ? -1 : 1, o = -s;   // o：目じりの向き（外側）
+    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="9" ry="11" fill="#fff"/>' +
+      '<ellipse cx="' + cx + '" cy="' + (cy + 1) + '" rx="7.6" ry="9.6" fill="url(#' + iris + ')"/>' +
+      '<ellipse cx="' + cx + '" cy="' + (cy + 2) + '" rx="3.6" ry="4.8" fill="#1a1230"/>' +
       '<circle cx="' + (cx - 3 * s) + '" cy="' + (cy - 3.5) + '" r="3.1" fill="#fff"/>' +
       '<circle cx="' + (cx + 3 * s) + '" cy="' + (cy + 5) + '" r="1.5" fill="#fff" opacity=".9"/>' +
-      '<path d="M' + (cx - 10 * s) + ' ' + (cy - 7) + ' Q' + cx + ' ' + (cy - 15) + ' ' + (cx + 10 * s) + ' ' + (cy - 8) + '" fill="none" stroke="#2a1a2a" stroke-width="2.8" stroke-linecap="round"/>' +
-      '<path d="M' + (cx + 9 * s) + ' ' + (cy - 8) + ' l' + (4 * s) + ' -3 M' + (cx + 10 * s) + ' ' + (cy - 5) + ' l' + (4 * s) + ' -1" stroke="#2a1a2a" stroke-width="1.8" stroke-linecap="round"/>';
+      '<path d="M' + (cx - 10) + ' ' + (cy - 5) + ' Q' + cx + ' ' + (cy - 15) + ' ' + (cx + 10) + ' ' + (cy - 5) + '" fill="none" stroke="#2a1a2a" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M' + (cx + 9 * o) + ' ' + (cy - 6) + ' l' + (4 * o) + ' -3 M' + (cx + 10 * o) + ' ' + (cy - 3) + ' l' + (4 * o) + ' -1" stroke="#2a1a2a" stroke-width="1.7" stroke-linecap="round"/>';
   }
   function brows(color, lift) {
-    var y = 130 - (lift || 0);
-    return '<path d="M73 ' + (y + 3) + ' Q82 ' + (y - 3) + ' 91 ' + (y + 1) + '" fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<path d="M109 ' + (y + 1) + ' Q118 ' + (y - 3) + ' 127 ' + (y + 3) + '" fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round"/>';
+    var y = 131 - (lift || 0);   // やさしいハの字ぎみ：内側を少し下げない
+    return '<path d="M74 ' + (y + 2) + ' Q82 ' + (y - 3) + ' 90 ' + y + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" opacity=".9"/>' +
+      '<path d="M110 ' + y + ' Q118 ' + (y - 3) + ' 126 ' + (y + 2) + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" opacity=".9"/>';
   }
-  var BLUSH = '<ellipse cx="72" cy="165" rx="8" ry="4.6" fill="#ff8fa6" opacity=".5"/><ellipse cx="128" cy="165" rx="8" ry="4.6" fill="#ff8fa6" opacity=".5"/>';
-  var NOSE = '<path d="M99 160 q1.5 1.5 3 0" fill="none" stroke="#e0a080" stroke-width="1.6" stroke-linecap="round"/>';
-  var SMILE = '<path d="M92 170 Q100 177 108 170" fill="none" stroke="#c84a5e" stroke-width="2.6" stroke-linecap="round"/>';
-  var OPEN = '<path d="M91 168 Q100 181 109 168 Q100 171 91 168 Z" fill="#c8455c"/><path d="M95 174 Q100 178 105 174 Q100 172 95 174 Z" fill="#ff9aa8"/>';
+  var BLUSH = '<ellipse cx="72" cy="169" rx="8" ry="4.6" fill="#ff8fa6" opacity=".5"/><ellipse cx="128" cy="169" rx="8" ry="4.6" fill="#ff8fa6" opacity=".5"/>';
+  var NOSE = '<path d="M99 164 q1.5 1.5 3 0" fill="none" stroke="#e0a080" stroke-width="1.6" stroke-linecap="round"/>';
+  var SMILE = '<path d="M92 174 Q100 181 108 174" fill="none" stroke="#c84a5e" stroke-width="2.6" stroke-linecap="round"/>';
+  var OPEN = '<path d="M91 172 Q100 185 109 172 Q100 175 91 172 Z" fill="#c8455c"/><path d="M95 178 Q100 182 105 178 Q100 176 95 178 Z" fill="#ff9aa8"/>';
   var FACE = '<rect x="92" y="186" width="16" height="22" rx="6" fill="#f8c9a8"/><circle cx="100" cy="146" r="44" fill="url(#hvSkin)"/>';
   function crown(y) {
     return '<path d="M70 ' + (y + 26) + ' L75 ' + y + ' L87 ' + (y + 17) + ' L100 ' + (y - 6) + ' L113 ' + (y + 17) + ' L125 ' + y + ' L130 ' + (y + 26) + ' Q100 ' + (y + 19) + ' 70 ' + (y + 26) + ' Z" fill="url(#hvGold)" stroke="#a8781c" stroke-width="1.4" stroke-linejoin="round"/>' +
@@ -88,7 +88,7 @@
       dress('hvDressPink') + FACE +
       '<path d="M56 146 Q58 102 100 100 Q142 102 144 146 Q134 122 116 118 Q112 128 100 124 Q86 130 78 118 Q62 126 56 146 Z" fill="url(#hvBlonde)"/>' +
       '<path d="M66 112 Q74 104 84 106" stroke="#fff" stroke-width="2.4" opacity=".55" fill="none" stroke-linecap="round"/>' +
-      crown(78) + brows('#a0662a') + eye(83, 150, 'hvIrisBlue') + eye(117, 150, 'hvIrisBlue', true) + NOSE + BLUSH + SMILE,
+      crown(78) + brows('#a0662a') + eye(83, 154, 'hvIrisBlue') + eye(117, 154, 'hvIrisBlue', true) + NOSE + BLUSH + SMILE,
       'hvPinkBg') };
   // B：げんき（茶色のおだんご2つ＋ティアラ、口を開けてニコッ、ミントのドレス）
   V.b = { name: 'B げんき', note: '茶色のおだんご・ティアラ・ミント。口を開けてニコッ',
@@ -100,7 +100,7 @@
       '<path d="M57 146 Q60 104 100 102 Q140 104 143 146 Q130 126 120 124 L116 132 L108 122 L100 132 L92 122 L84 132 L80 124 Q68 128 57 146 Z" fill="url(#hvBrown)"/>' +
       '<circle cx="60" cy="104" r="20" fill="none" stroke="#b57a50" stroke-width="1.4" opacity=".5"/><circle cx="140" cy="104" r="20" fill="none" stroke="#b57a50" stroke-width="1.4" opacity=".5"/>' +
       '<path d="M50 98 l8 -6 M142 92 l8 6" stroke="#ffd877" stroke-width="3" stroke-linecap="round"/>' +
-      tiara(102) + brows('#5e3119', 3) + eye(83, 150, 'hvIrisBrown') + eye(117, 150, 'hvIrisBrown', true) + NOSE + BLUSH + OPEN,
+      tiara(102) + brows('#5e3119', 3) + eye(83, 154, 'hvIrisBrown') + eye(117, 154, 'hvIrisBrown', true) + NOSE + BLUSH + OPEN,
       'hvMintBg') };
   // C：おしとやか（黒髪ロング＋横に花、むらさきのドレス）
   V.c = { name: 'C おしとやか', note: '黒髪ロング・お花かざり・むらさき',
@@ -115,7 +115,7 @@
         '<circle r="4" fill="#ffd877"/></g>' +
       '<path d="M84 100 L88 88 L94 96 L100 84 L106 96 L112 88 L116 100 Q100 96 84 100 Z" fill="url(#hvGold)" stroke="#a8781c" stroke-width="1.1" stroke-linejoin="round"/>' +
       '<circle cx="100" cy="94" r="2.6" fill="url(#hvGem)"/>' +
-      brows('#2a1f38') + eye(83, 150, 'hvIrisViolet') + eye(117, 150, 'hvIrisViolet', true) + NOSE + BLUSH + SMILE,
+      brows('#2a1f38') + eye(83, 154, 'hvIrisViolet') + eye(117, 154, 'hvIrisViolet', true) + NOSE + BLUSH + SMILE,
       'hvLilacBg') };
   // D：ふわふわ（ピンクのウェーブ髪＋大きなリボン＋王冠、ローズのドレス）
   V.d = { name: 'D ふわふわ', note: 'ピンクのくるくる髪・リボン・王冠',
@@ -128,7 +128,7 @@
       '<path d="M66 112 Q74 104 84 106" stroke="#fff" stroke-width="2.4" opacity=".55" fill="none" stroke-linecap="round"/>' +
       crown(78) +
       '<g transform="translate(100 210)"><path d="M0 0 L-16 -8 Q-20 0 -16 8 Z M0 0 L16 -8 Q20 0 16 8 Z" fill="#fff"/><circle r="4" fill="#ffd877"/></g>' +
-      brows('#c25a84') + eye(83, 150, 'hvIrisGreen') + eye(117, 150, 'hvIrisGreen', true) + NOSE + BLUSH + SMILE,
+      brows('#c25a84') + eye(83, 154, 'hvIrisGreen') + eye(117, 154, 'hvIrisGreen', true) + NOSE + BLUSH + SMILE,
       'hvPeachBg') };
 
   window.HIME_VARIANTS = { defs: '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + DEFS + '</defs></svg>', list: V };
