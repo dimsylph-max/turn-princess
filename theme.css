@@ -17,8 +17,8 @@ html.theme-a .seat { background: rgba(255,253,246,.88); }
 html.theme-a .seat .count, html.theme-a .seat-info { color: #5b4a2f; }
 html.theme-a .seat.turn { background: #fffdf6; }
 html.theme-a .me { background: rgba(255,253,246,.92); color: #5b4a2f; }
-html.theme-a .me .count { color: #5b4a2f; }
-html.theme-a .pick { background: rgba(255,253,246,.92); }
+html.theme-a .me .count, html.theme-a .me .badge { color: #5b4a2f; }
+html.theme-a .me.turn { background: #fffdf6; }
 html.theme-a .ranking li { color: #5b4a2f; }
 
 /* b：おはなばたけ */
