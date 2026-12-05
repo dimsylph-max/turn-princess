@@ -236,7 +236,7 @@
     var fieldBottom = rect($('#field')).bottom - tr.top;
     var deckTop = tr.height - 6 - ch;
     var spanTop = fieldBottom + 6, spanBottom = deckTop + ch * 0.45;
-    state.showScale = clamp((spanBottom - spanTop) / ch, 1.05, 1.6);
+    state.showScale = clamp((spanBottom - spanTop) / ch, 1.05, 1.6 * Math.min(u, 1.3));
     var spot = $('#showspot');
     spot.style.top = ((spanTop + spanBottom) / 2) + 'px';
     renderDeck();
