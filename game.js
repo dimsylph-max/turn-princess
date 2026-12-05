@@ -468,7 +468,7 @@
     // テーマ（?theme=a〜c）のめくれた瞬間のエフェクト
     if (window.Theme && window.Theme.key) { try { window.Theme.reveal(fx, window.Theme.key, c.x, c.y, c.w, c.h, card.type); } catch (e) {} }
     // 姫札はキラッと光が走る／姫と坊主はオノマトペを大きく出す（どのテーマでも）
-    if (card.type === 'hime') { shine(c); popWord('キラッ！', 'hime', c); }
+    if (card.type === 'hime') { shine(el); popWord('キラッ！', 'hime', c); }
     else if (card.type === 'bouzu') popWord('あらら〜', 'bouzu', c);
     if (card.type === 'normal') {
       react(p, 'normal');
@@ -705,20 +705,18 @@
   }
   // 確認用：?test=slow で演出の文字と光をゆっくりにする
   var SLOW = /[?&]test=[a-z,]*slow/.test(location.search) ? 5 : 1;
-  // 姫札の上を光の帯がすっと横切る
-  function shine(c) {
+  // 姫札の上を光の帯がすっと横切る（札の表面に入れるので、札が飛んでもいっしょに動く）
+  function shine(el) {
+    var face = el._front; if (!face) return;
     var box = document.createElement('div');
     box.className = 'hime-shine';
-    box.style.left = (c.x - c.w / 2) + 'px'; box.style.top = (c.y - c.h / 2) + 'px';
-    box.style.width = c.w + 'px'; box.style.height = c.h + 'px';
-    box.style.borderRadius = (c.w * 0.07) + 'px';
     var band = document.createElement('i'); box.appendChild(band);
-    fx.appendChild(box);
+    face.appendChild(box);
     var go = function (delay) {
       return play(band, [{ transform: 'translateX(-120%) skewX(-20deg)' }, { transform: 'translateX(320%) skewX(-20deg)' }],
-        { duration: 650 * SLOW, delay: delay, easing: 'ease-in-out' });
+        { duration: 520 * SLOW, delay: delay, easing: 'ease-in-out' });
     };
-    go(80).then(function () { return go(250); }).then(function () { box.remove(); }, function () { box.remove(); });
+    go(60).then(function () { return go(120); }).then(function () { box.remove(); }, function () { box.remove(); });
   }
   // 札の左上に「キラッ！」「あらら〜」をぽんと出す
   function popWord(text, kind, c) {
