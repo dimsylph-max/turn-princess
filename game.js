@@ -465,6 +465,8 @@
   function resolveTurn(el, p) {
     var card = el._card, id = runToken;
     var c = centerOf(el._spinner);
+    // テーマ（?theme=a〜c）のめくれた瞬間のエフェクト
+    if (window.Theme && window.Theme.key) { try { window.Theme.reveal(fx, window.Theme.key, c.x, c.y, c.w, c.h, card.type); } catch (e) {} }
     if (card.type === 'normal') {
       react(p, 'normal');
       return wait(el._comFlip ? 250 : 600).then(function () { return flyCardTo(el, p.stackEl); })

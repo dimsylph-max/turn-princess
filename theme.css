@@ -1,0 +1,56 @@
+/* 背景とカードのエフェクトのテーマ（theme.js とセット）。?theme=a〜c */
+.tdeco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.tdeco-page { position: fixed; }
+html[class*="theme-"] #app { z-index: 1; }
+
+/* a：よぞらのおしろ */
+.tdeco-a { background: radial-gradient(ellipse at 50% 110%, #6b4fa8 0%, transparent 60%), linear-gradient(#141238 0%, #2b2366 55%, #4a3a8c 100%); }
+.tmoon { position: absolute; right: 12%; top: 7%; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fffbe6, #ffe9a8); box-shadow: 0 0 30px 10px rgba(255,236,170,.35); }
+.tstar { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 4px 1px rgba(255,255,255,.7); animation: twinkle 3s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+.tshoot { position: absolute; width: 70px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); transform-origin: 0 50%; }
+.tcastle { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; opacity: .9; }
+.tcastle svg { width: 100%; height: 100%; display: block; }
+html.theme-a body { background: #1d1850; }
+html.theme-a { --text: #fbf3dc; --sub: #cfc2ea; }
+html.theme-a .seat { background: rgba(255,253,246,.88); }
+html.theme-a .seat .count, html.theme-a .seat-info { color: #5b4a2f; }
+html.theme-a .seat.turn { background: #fffdf6; }
+html.theme-a .me { background: rgba(255,253,246,.92); color: #5b4a2f; }
+html.theme-a .me .count { color: #5b4a2f; }
+html.theme-a .pick { background: rgba(255,253,246,.92); }
+html.theme-a .ranking li { color: #5b4a2f; }
+
+/* b：おはなばたけ */
+.tdeco-b { background: linear-gradient(#ffe3ee 0%, #fff4e6 55%, #f3fbe9 100%); }
+.tcloud { position: absolute; left: -160px; animation: cloud 50s linear infinite; }
+.tcloud svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 6px rgba(200,170,190,.25)); }
+@keyframes cloud { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 320px)); } }
+.tdeco .tcloud { animation-name: cloudbox; }
+@keyframes cloudbox { from { left: -160px; } to { left: 110%; } }
+.tmeadow { position: absolute; left: 0; right: 0; bottom: 0; height: 18%; }
+.tmeadow svg { width: 100%; height: 100%; display: block; }
+.tpetal { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 10px 0 10px 0; opacity: .85; animation: petal 12s linear infinite; }
+@keyframes petal { 0% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(var(--sx), 55vh) rotate(200deg); } 100% { transform: translate(0, 110vh) rotate(400deg); } }
+html.theme-b body { background: #fff4e6; }
+
+/* c：ゆめのそら */
+.tdeco-c { background: linear-gradient(#e9e0ff 0%, #f6efff 45%, #e3f7f1 100%); }
+.trainbow { position: absolute; left: -10%; right: -10%; bottom: 8%; height: 34%; opacity: .7; }
+.trainbow svg { width: 100%; height: 100%; display: block; }
+.tbubble { position: absolute; bottom: -40px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.15) 30%, rgba(200,180,255,.18) 70%, rgba(160,230,220,.35) 100%); box-shadow: inset 0 0 6px rgba(255,255,255,.8); animation: bubble 14s linear infinite; }
+@keyframes bubble { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 50% { transform: translate(var(--sx), -55vh); } 100% { transform: translate(0, -115vh); opacity: .6; } }
+html.theme-c body { background: #f1ebff; }
+
+/* めくれた瞬間のエフェクト */
+.tp { position: absolute; pointer-events: none; display: block; }
+.tp-star::before { content: '✦'; }
+.tp-star { line-height: 1; text-shadow: 0 0 8px rgba(255,240,170,.95); }
+.tp-shoot { width: 90px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #fff 70%, #fff6c8); box-shadow: 0 0 8px rgba(255,246,200,.9); transform-origin: 0 50%; }
+.tp-puff { width: 70px; height: 40px; border-radius: 50%; background: radial-gradient(circle, rgba(220,215,240,.95), rgba(220,215,240,0) 70%); }
+.tp-petal, .tp-leaf { width: 12px; height: 16px; border-radius: 12px 0 12px 0; box-shadow: 0 1px 2px rgba(200,120,150,.25); }
+.tp-heart { color: #ff7aa8; line-height: 1; }
+.tp-heart::before { content: '♥'; }
+.tp-bubble { border-radius: 50%; background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.2) 30%, rgba(200,180,255,.25) 70%, rgba(150,230,215,.5) 100%); box-shadow: inset 0 0 6px rgba(255,255,255,.9), 0 0 6px rgba(190,170,255,.3); }
+.tp-rainbow svg { width: 100%; height: 100%; display: block; }
+html.theme-a .confirm-box { color: #5b4a2f; }
