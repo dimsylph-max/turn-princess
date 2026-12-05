@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>お姫さまの顔 見本</title>
+<style>
+  body { margin: 0; background: #f7f1e3; color: #5b4a2f; font-family: "Hiragino Maru Gothic ProN", sans-serif; padding: 16px; }
+  h1 { font-size: 18px; text-align: center; margin: 4px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 760px; margin: 0 auto; }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  figure { margin: 0; text-align: center; }
+  figure svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 10px rgba(91,74,47,.25)); }
+  figcaption b { display: block; font-size: 16px; margin-top: 8px; }
+  figcaption span { font-size: 12px; color: #9a8a6a; }
+</style>
+</head>
+<body>
+<h1>お姫さまの顔 見本</h1>
+<div class="grid" id="grid"></div>
+<script src="lib/hime-variants.js"></script>
+<script>
+  document.body.insertAdjacentHTML('afterbegin', HIME_VARIANTS.defs);
+  var g = document.getElementById('grid');
+  Object.keys(HIME_VARIANTS.list).forEach(function (k) {
+    var v = HIME_VARIANTS.list[k];
+    g.insertAdjacentHTML('beforeend', '<figure>' + v.svg + '<figcaption><b>' + v.name + '</b><span>' + v.note + '</span></figcaption></figure>');
+  });
+</script>
+</body>
+</html>

@@ -176,6 +176,14 @@
       '<ellipse cx="82" cy="198" rx="6" ry="4" fill="#ff9a8e" opacity=".55"/><ellipse cx="118" cy="198" rx="6" ry="4" fill="#ff9a8e" opacity=".55"/>',
       'cfSkyBg')
   };
+  // 試し：?hime=a〜d で、見本ページのお姫さま（entries/lib/hime-variants.js）に差し替える
+  var HIME_TRY = (function () {
+    var m = location.search.match(/[?&]hime=([a-d])\b/);
+    var hv = window.HIME_VARIANTS;
+    if (!m || !hv || !hv.list[m[1]]) return null;
+    FRONTS.hime = hv.list[m[1]].svg;
+    return hv;
+  })();
   var NORMALS = ['tori', 'usagi', 'kinoko'];
 
   // ---------- スタイル ----------
@@ -230,6 +238,7 @@
     if (document.getElementById('cf-style')) return;
     var st = document.createElement('style'); st.id = 'cf-style'; st.textContent = CSS; document.head.appendChild(st);
     var d = document.createElement('div'); d.innerHTML = DEFS; document.body.appendChild(d.firstChild);
+    if (HIME_TRY) { var h = document.createElement('div'); h.innerHTML = HIME_TRY.defs; document.body.appendChild(h.firstChild); }
   }
 
   // ---------- 音（Web Audioで合成） ----------

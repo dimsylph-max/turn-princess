@@ -8,11 +8,11 @@
 
   // ===== どうぶつCOM：性格は「間」と「うごき」で見せる =====
   var COMS = {
-    usagi:   { name: 'うさぎさん', think: [250, 550],  speed: 0.78, power: [0.9, 1.2],  peek: false,
+    usagi:   { name: 'うさぎさん', think: [150, 300],  speed: 0.55, power: [0.9, 1.2],  peek: false,
                react: { normal: 'hop',  hime: 'jump', bouzu: 'shake' },  say: { hime: '♪', bouzu: '！' } },
-    kuma:    { name: 'くまさん',   think: [900, 1500], speed: 1.25, power: [0.45, 0.6], peek: false,
+    kuma:    { name: 'くまさん',   think: [400, 700],  speed: 0.8, power: [0.45, 0.6], peek: false,
                react: { normal: null,   hime: 'sway', bouzu: 'droop' }, say: { hime: '♪', bouzu: '…' } },
-    kitsune: { name: 'きつねさん', think: [550, 1000], speed: 1.0,  power: [0.6, 1.0],  peek: true,
+    kitsune: { name: 'きつねさん', think: [250, 450],  speed: 0.65, power: [0.6, 1.0],  peek: true,
                react: { normal: 'hop',  hime: 'spin', bouzu: 'stomp' }, say: { hime: '♪♪', bouzu: '！！' } }
   };
   var COM_ORDER = ['usagi', 'kuma', 'kitsune'];
@@ -459,7 +459,7 @@
     var c = centerOf(el._spinner);
     if (card.type === 'normal') {
       react(p, 'normal');
-      return wait(600).then(function () { return flyCardTo(el, p.stackEl); })
+      return wait(el._comFlip ? 250 : 600).then(function () { return flyCardTo(el, p.stackEl); })
         .then(function () { alive(id); p.cards += 1; renderPlayer(p, true); });
     }
 
@@ -479,7 +479,8 @@
         var sparkle = setInterval(function () { particle('star', c.x + rand(-c.w * 0.6, c.w * 0.6), c.y + rand(-c.h * 0.55, c.h * 0.5), 0, rand(-10, 10), 900, { size: rand(10, 18) }); }, 120);
         cleanup = function () { clearInterval(sparkle); glow.remove(); rays.remove(); };
       }
-      return wait(el._entryFlip ? 500 : 1300).then(function () {
+      // どうぶつの番は待ちを短く（テンポ優先）
+      return wait(el._entryFlip ? 500 : el._comFlip ? 800 : 1300).then(function () {
         alive(id);
         // 場の札をぜんぶもらう
         var got = state.pool;
@@ -510,7 +511,7 @@
       { transform: T(el._shown.tx, el._shown.ty, 0, el._shown.S) }
     ], { duration: 420 });
     react(p, 'bouzu');
-    return wait(el._entryFlip ? 600 : 1100).then(function () {
+    return wait(el._entryFlip ? 600 : el._comFlip ? 700 : 1100).then(function () {
       alive(id);
       var lost = p.cards;
       p.cards = 0; renderPlayer(p);
@@ -616,14 +617,14 @@
         var c = centerOf(el);
         particle('star', c.x - c.w * 0.25, c.y - c.h * 0.12, -6, -14, 700, { size: 16 });
         Sound.twinkle();
-        return wait(750);
+        return wait(450);
       }
       setExpr(el, 'lookup');
-      return wait(260);
+      return wait(120);
     }).then(function () {
       if (!cfg.peek) return;
       // きつねは端をちょっとめくって、のぞいてから
-      return play(el._mover, [{ transform: T(0, 0, 0, 1) }, { transform: T(4, -12, -6, 1.02) }, { transform: T(4, -12, -6, 1.02) }, { transform: T(0, 0, 0, 1) }], { duration: 700, easing: 'ease-in-out' })
+      return play(el._mover, [{ transform: T(0, 0, 0, 1) }, { transform: T(4, -12, -6, 1.02) }, { transform: T(4, -12, -6, 1.02) }, { transform: T(0, 0, 0, 1) }], { duration: 420, easing: 'ease-in-out' })
         .then(function () { alive(id); });
     }).then(function () {
       p.imgEl.classList.remove('think');
