@@ -252,6 +252,9 @@
     var n = deckLayers(), h = '';
     for (var i = 0; i < n; i++) h += '<div class="layer" style="transform:translateY(' + (-i * 2.2) + 'px)">' + PLAIN + '</div>';
     deckEl.innerHTML = h;
+    // 山札の残り枚数（めくっている札は数えない）
+    var dn = $('#deckNum');
+    if (dn) { dn.querySelector('b').textContent = state.deck.length; dn.classList.toggle('empty', !state.deck.length); }
   }
   function placeOnDeck(el) {
     var r = rect(deckEl), off = deckLayers() * 2.2;
@@ -670,12 +673,30 @@
       turn.then(function () { return resolveTurn(el, p); })
         .then(function () {
           if (p.kind === 'me') state.firstTurn = false;
+          // お姫さまが続いたら（ひとつ前の札もお姫さま）、2人目以降はもう一枚ひける
+          var again = card.type === 'hime' && state.prevHime && state.deck.length > 0;
+          state.prevHime = card.type === 'hime';
+          if (again) return banner('もう いちまい！').then(function () { alive(id); });
           state.turn = (state.turn + 1) % state.players.length;
           return wait(250);
         })
         .then(next)
         .catch(onAbort);
     })();
+  }
+  // 画面のまんなかに大きな文字をぽんと出す（「もう いちまい！」など）
+  function banner(text) {
+    var b = document.createElement('div');
+    b.className = 'banner'; b.textContent = text;
+    fx.appendChild(b);
+    Sound.twinkle();
+    return play(b, [
+      { opacity: 0, transform: 'translate(-50%,-50%) scale(.6)' },
+      { offset: 0.2, opacity: 1, transform: 'translate(-50%,-50%) scale(1.08)' },
+      { offset: 0.3, opacity: 1, transform: 'translate(-50%,-50%) scale(1)' },
+      { offset: 0.85, opacity: 1, transform: 'translate(-50%,-50%) scale(1)' },
+      { opacity: 0, transform: 'translate(-50%,-60%) scale(1)' }
+    ], { duration: 1100, easing: 'ease-out' }).then(function () { b.remove(); });
   }
   function onAbort(e) { if (e !== ABORT) console.error(e); }
 

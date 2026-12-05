@@ -299,3 +299,13 @@ button { font-family: inherit; color: inherit; touch-action: manipulation; curso
 .big-screen .ranking .num { font-size: calc(26px * var(--u)); }
 .big-screen .hand { width: calc(54px * var(--u)); height: calc(54px * var(--u)); }
 .big-screen .minicard { width: calc(22px * var(--u)); height: calc(30px * var(--u)); }
+
+/* 山札の残り枚数 */
+.deck-num { position: absolute; left: calc(50% + var(--cw) / 2 + 14px); bottom: calc(6px + var(--ch) * 0.3); color: var(--text); text-align: center; line-height: 1.1; pointer-events: none; }
+.deck-num small { display: block; font-size: 12px; color: var(--sub); letter-spacing: .1em; }
+.deck-num b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.deck-num.empty { opacity: .35; }
+.big-screen .deck-num small { font-size: calc(12px * var(--u)); }
+.big-screen .deck-num b { font-size: calc(24px * var(--u)); }
+/* 「もう いちまい！」 */
+.banner { position: fixed; left: 50%; top: 42%; z-index: 30; white-space: nowrap; font-size: calc(34px * var(--u)); font-weight: 800; letter-spacing: .08em; color: #fff; text-shadow: 0 2px 0 #d9a81c, 0 0 18px rgba(255, 190, 220, .9), 0 4px 10px rgba(91, 74, 47, .35); pointer-events: none; }
