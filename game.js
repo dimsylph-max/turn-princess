@@ -44,6 +44,11 @@
   if (ENTRY && ENTRY.frontHTML) {
     var silhouetteFront = CardArt.front;
     CardArt.front = function (card) {
+      var hv = window.HIME_VARIANTS;
+      if (card.type === 'hime' && hv && !hv.fixed && card.variant && hv.list[card.variant]) {
+        ENTRY.backHTML();   // 絵の色（グラデ）を先に用意する
+        return hv.list[card.variant].svg;
+      }
       if (card.type === 'hime' || card.type === 'bouzu') {
         try { var h = ENTRY.frontHTML(card.type); if (h) return h; } catch (e) {}
       }
@@ -643,6 +648,8 @@
     var players = [{ id: 'me', kind: 'me', cards: 0 }];
     COM_ORDER.forEach(function (k) { if (selected[k]) players.push({ id: k, kind: 'com', cards: 0 }); });
     state = { players: players, deck: CardArt.buildDeck(players.length), pool: 0, turn: 0, firstTurn: true, active: null, showScale: 1.4 };
+    // 確認用：?test=hime で姫の札を先にめくれるように山の上へ集める
+    if (/[?&]test=hime\b/.test(location.search)) state.deck.sort(function (x, y) { return (x.type === 'hime') - (y.type === 'hime'); });
     show('game');
     renderSeats();
     renderPool();

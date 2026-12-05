@@ -94,8 +94,8 @@
 <script>
   // めくり演出：ふだんは Claude案（entries/lib/claude.js）。
   // 試し：?flip=muse / gemini / grok でほかの案、?flip=classic で前の演出にもどす
-  // 試し：?hime=a〜d でお姫さまの顔を見本ページの案に差し替える
-  if (/[?&]hime=[a-d]\b/.test(location.search)) document.write('<script src="entries/lib/hime-variants.js"><\/script>');
+  // お姫さま4人の絵（姫の札ごとに顔が変わる）。?hime=a〜d で1人に固定して試せる
+  document.write('<script src="entries/lib/hime-variants.js"><\/script>');
   (function () {
     var m = location.search.match(/[?&]flip=(claude|muse|gemini|grok|classic)\b/);
     if (!m) { document.write('<script src="entries/lib/claude.js"><\/script>'); return; }

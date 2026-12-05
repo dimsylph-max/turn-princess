@@ -176,12 +176,13 @@
       '<ellipse cx="82" cy="198" rx="6" ry="4" fill="#ff9a8e" opacity=".55"/><ellipse cx="118" cy="198" rx="6" ry="4" fill="#ff9a8e" opacity=".55"/>',
       'cfSkyBg')
   };
-  // 試し：?hime=a〜d で、見本ページのお姫さま（entries/lib/hime-variants.js）に差し替える
+  // お姫さま4人（entries/lib/hime-variants.js）。ふだんは A、?hime=a〜d で1人に固定
   var HIME_TRY = (function () {
-    var m = location.search.match(/[?&]hime=([a-d])\b/);
     var hv = window.HIME_VARIANTS;
-    if (!m || !hv || !hv.list[m[1]]) return null;
-    FRONTS.hime = hv.list[m[1]].svg;
+    if (!hv) return null;
+    var m = location.search.match(/[?&]hime=([a-d])\b/);
+    FRONTS.hime = hv.list[m ? m[1] : 'a'].svg;
+    hv.fixed = m ? m[1] : null;
     return hv;
   })();
   var NORMALS = ['tori', 'usagi', 'kinoko'];

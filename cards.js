@@ -187,7 +187,9 @@ window.CardArt = (function () {
     var hime = Math.round(total * 0.15);
     var bouzu = Math.round(total * 0.125);
     var deck = [], i;
-    for (i = 0; i < hime; i++) deck.push({ type: 'hime', art: 'hime' });
+    // 姫は4人のお姫さま（entries/lib/hime-variants.js の a〜d）を順に割り当てて、なるべく毎回ちがう顔に
+    var faces = ['a', 'b', 'c', 'd'], f0 = Math.floor(Math.random() * faces.length);
+    for (i = 0; i < hime; i++) deck.push({ type: 'hime', art: 'hime', variant: faces[(f0 + i) % faces.length] });
     for (i = 0; i < bouzu; i++) deck.push({ type: 'bouzu', art: 'bouzu' });
     for (i = 0; deck.length < total; i++) deck.push({ type: 'normal', art: NORMAL_KINDS[i % NORMAL_KINDS.length] });
     // シャッフル（フィッシャー–イェーツ）。手加減はしない：完全に運で勝負
