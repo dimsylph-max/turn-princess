@@ -704,7 +704,7 @@
     ], { duration: 1100, easing: 'ease-out' }).then(function () { b.remove(); });
   }
   // 確認用：?test=slow で演出の文字と光をゆっくりにする
-  var SLOW = /[?&]test=slow\b/.test(location.search) ? 5 : 1;
+  var SLOW = /[?&]test=[a-z,]*slow/.test(location.search) ? 5 : 1;
   // 姫札の上を光の帯がすっと横切る
   function shine(c) {
     var box = document.createElement('div');
