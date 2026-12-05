@@ -314,7 +314,7 @@ button { font-family: inherit; color: inherit; touch-action: manipulation; curso
 .hime-shine { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; border-radius: inherit; }
 .hime-shine i { position: absolute; top: -10%; left: 0; width: 38%; height: 120%;
   background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.75) 45%, rgba(255,246,200,.85) 55%, rgba(255,255,255,0));
-  mix-blend-mode: screen; transform: translateX(-120%) skewX(-20deg); }
+  transform: translateX(-120%) skewX(-20deg); }
 /* オノマトペ（キラッ！／あらら〜） */
 .pop-word { position: fixed; z-index: 31; white-space: nowrap; pointer-events: none; font-weight: 900; letter-spacing: .04em;
   font-size: calc(30px * var(--u)); transform: translate(-50%,-50%); opacity: 0; }

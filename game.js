@@ -493,7 +493,7 @@
         cleanup = function () { clearInterval(sparkle); glow.remove(); rays.remove(); };
       }
       // どうぶつの番は待ちを短く（テンポ優先）
-      return wait(el._entryFlip ? 500 : el._comFlip ? 800 : 1300).then(function () {
+      return wait((el._entryFlip ? 500 : el._comFlip ? 800 : 1300) + (SLOW > 1 ? 3000 : 0)).then(function () {
         alive(id);
         // 場の札をぜんぶもらう
         var got = state.pool;
