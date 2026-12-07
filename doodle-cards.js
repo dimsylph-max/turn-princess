@@ -204,8 +204,8 @@
   var HIME = {
     a: { bg: '#f7dde3', hair: '#efcb72', dress: PINK, sash: MUSTARD, back: 'long', head: 'crown' },
     b: { bg: '#dfece4', hair: '#a8775a', dress: '#b7d3c6', sash: PINK, back: 'bun', head: 'tiara', open: true },
-    c: { bg: '#e9def0', hair: '#5a4848', dress: LILAC, sash: MUSTARD, back: 'long', head: 'flower' },
-    d: { bg: '#fbe3d6', hair: '#e7a2b4', dress: '#f2c9a6', sash: BLUE, back: 'curly', head: 'ribbon' }
+    c: { bg: '#e9def0', hair: '#5a4848', dress: LILAC, sash: MUSTARD, back: 'long', head: 'flower', tiara: true, gem: PINK },
+    d: { bg: '#fbe3d6', hair: '#e7a2b4', dress: '#f2c9a6', sash: BLUE, back: 'curly', head: 'ribbon', tiara: true, gem: MUSTARD }
   };
   var FACE_D = 'M58 132 C56 102 76 86 100 86 C124 86 144 102 142 132 C142 162 124 180 100 180 C76 180 58 162 58 132 Z';
   // ふんわりスカートの下からのぞくフリル（すそが波形）
@@ -254,7 +254,7 @@
     h += o.open ? P('M90 158 Q100 174 110 158 Z', MOUTH, 3) : P('M92 160 Q100 168 108 160', 'none', 3);
     // かざり
     if (o.head === 'crown') h += P('M74 86 L72 58 L86 72 L100 52 L114 72 L128 58 L126 86 Z', MUSTARD, 4) + C(100, 72, 4, PINK, 2.2) + C(86, 78, 2.6, BLUE, 2) + C(114, 78, 2.6, BLUE, 2);
-    if (o.head === 'tiara') h += P('M76 92 L82 74 L91 84 L100 66 L109 84 L118 74 L124 92 Q100 84 76 92 Z', '#e6e3ec', 3.5) + C(100, 80, 3.6, BLUE, 2.2);
+    if (o.head === 'tiara' || o.tiara) h += P('M76 92 L82 74 L91 84 L100 66 L109 84 L118 74 L124 92 Q100 84 76 92 Z', '#e6e3ec', 3.5) + C(100, 80, 3.6, o.gem || BLUE, 2.2);
     if (o.head === 'flower') {
       h += '<g transform="translate(134 94)">' + C(0, -8, 6, PINK, 2.4) + C(7.6, -2.5, 6, PINK, 2.4) + C(4.7, 6.5, 6, PINK, 2.4) +
         C(-4.7, 6.5, 6, PINK, 2.4) + C(-7.6, -2.5, 6, PINK, 2.4) + C(0, 0, 4, MUSTARD, 2.2) + '</g>';
