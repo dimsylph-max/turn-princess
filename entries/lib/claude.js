@@ -95,7 +95,11 @@
   var BACK_ORN =
     '<g opacity=".55">' + STAR(100, 40, 9, '#d7a63a') + STAR(100, 244, 9, '#d7a63a') + STAR(46, 140, 4, '#d7a63a') + STAR(154, 140, 4, '#d7a63a') + '</g>' +
     '<ellipse cx="100" cy="140" rx="66" ry="84" fill="none" stroke="#d7b35a" stroke-width="1.2" opacity=".5"/>';
-  function backSVG(withFace) { return frame(BACK_ORN + (withFace ? FACE : ''), null); }
+  function backSVG(withFace) {
+    // テーマ側が札の絵を差し替えているとき（手描き風など）はそちらを使う
+    var o = window.CardFlipArt; if (o && o.back) return o.back(withFace);
+    return frame(BACK_ORN + (withFace ? FACE : ''), null);
+  }
 
   var EXPR_GROUPS = ['x-brow', 'x-browup', 'x-browworry', 'x-open', 'x-up', 'x-big', 'x-closed', 'x-happy', 'x-wink', 'x-dizzy', 'x-msleep', 'x-msmile', 'x-mgrin', 'x-mo', 'x-mworry', 'x-sweat'];
   var EXPR = {

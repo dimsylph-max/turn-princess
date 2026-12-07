@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手描き風の札（一覧）</title>
+<style>
+body{margin:0;padding:16px;background:#f5e5d2;font-family:sans-serif;color:#2b2422}
+h1{font-size:18px;margin:4px 0 12px}h2{font-size:14px;margin:18px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.c{width:100px;text-align:center;font-size:12px}.c svg{width:100px;height:140px;display:block;margin-bottom:4px}
+.expr{display:none}.expr-normal{display:inline}
+</style></head><body>
+<h1>手描き風の札（テーマ d 用・確認ページ）</h1>
+<div id="out"></div>
+<script src="../doodle-cards.js"></script>
+<script>
+var D=window.DoodleCards,out=document.getElementById('out');
+function sec(t,items){var h='<h2>'+t+'</h2><div class="row">';items.forEach(function(it){h+='<div class="c">'+it[1]+it[0]+'</div>';});out.innerHTML+=h+'</div>';}
+sec('うら',[['山札',D.back(false)],['タイトル',D.titleBack()],['めくる時（顔）',D.back(true).replace(/style="display:none"/g,'style="display:none"').replace('class="x-closed"','class="x-closed" style="display:none"').replace('class="x-open" style="display:none"','class="x-open"').replace('class="x-msleep"','class="x-msleep" style="display:none"').replace('class="x-msmile" style="display:none"','class="x-msmile"')]]);
+sec('お姫さま',[['A',D.front({type:'hime',variant:'a'})],['B',D.front({type:'hime',variant:'b'})],['C',D.front({type:'hime',variant:'c'})],['D',D.front({type:'hime',variant:'d'})]]);
+sec('坊主',[['ぼうず',D.front({type:'bouzu'})]]);
+sec('ふつうの札',[['とり','tori'],['ねこ','neko'],['ちょう','chou'],['かたつむり','katatsumuri'],['きのこ','kinoko']].map(function(a){return [a[0],D.front({type:'normal',art:a[1]})];}));
+</script></body></html>

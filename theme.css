@@ -140,3 +140,16 @@ html.theme-d .pop-bouzu { color: #c8a7cb; -webkit-text-stroke: 0; text-shadow:
   2.5px 0 0 #2b2422, -2.5px 0 0 #2b2422, 0 2.5px 0 #2b2422, 0 -2.5px 0 #2b2422, 2px 2px 0 #2b2422, -2px 2px 0 #2b2422, 2px -2px 0 #2b2422, -2px -2px 0 #2b2422; }
 html.theme-d .banner { color: #efcb72; text-shadow:
   2.5px 0 0 #2b2422, -2.5px 0 0 #2b2422, 0 2.5px 0 #2b2422, 0 -2.5px 0 #2b2422, 2px 2px 0 #2b2422, -2px 2px 0 #2b2422, 2px -2px 0 #2b2422, -2px -2px 0 #2b2422, 4px 5px 0 rgba(43,36,34,.25); }
+
+/* d の札の絵（doodle-cards.js）：絵に墨のふちがあるので、外側のふちどりは影だけにする */
+html.theme-d.doodle-cards .deck .layer svg { filter: drop-shadow(1px 2px 0 rgba(43,36,34,.18)); }
+html.theme-d.doodle-cards .title-card { filter: var(--wob) drop-shadow(4px 6px 0 rgba(43,36,34,.18)); }
+html.theme-d.doodle-cards .flycard .face { box-shadow: 3px 5px 0 rgba(43,36,34,.18); }
+html.theme-d.doodle-cards .flycard .front .shine {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,.95) 0 6%, transparent 7%),
+    linear-gradient(135deg, #f7d9e0, #efcb72 45%, #fbefd8 55%, #e7a2b4);
+}
+html.theme-d.doodle-cards .cf-face { box-shadow: 4px 7px 0 rgba(43,36,34,.22); }
+html.theme-d.doodle-cards .cf-shade { background: #2b2422; }
+html.theme-d .cf-root.cf-ingame { background: radial-gradient(ellipse 75% 55% at 50% 42%, rgba(251,241,227,.5) 0%, rgba(120,92,82,.55) 60%, rgba(60,44,40,.68) 100%); }

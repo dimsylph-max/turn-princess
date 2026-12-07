@@ -55,6 +55,15 @@
       return silhouetteFront(card);
     };
   }
+  // 手描き風テーマ（d）：札の裏も表も手描き風の絵にする（doodle-cards.js）
+  if (window.Theme && window.Theme.key === 'd' && window.DoodleCards) {
+    var DC = window.DoodleCards;
+    PLAIN = CARD_BACK = DC.back(false);
+    BACK = DC.titleBack();
+    CardArt.front = DC.front;
+    window.CardFlipArt = DC;
+    document.documentElement.classList.add('doodle-cards');
+  }
   var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5 L14.8 8.6 L21.5 9.3 L16.5 13.8 L17.9 20.5 L12 17.1 L6.1 20.5 L7.5 13.8 L2.5 9.3 L9.2 8.6 Z" fill="#f2c200" stroke="#c99a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
   var CROWN_SVG = '<svg viewBox="0 0 34 24"><path d="M3 21 L5 6 L11 13 L17 3 L23 13 L29 6 L31 21 Z" fill="#d9a81c" stroke="#b48712" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17" cy="3" r="2.6" fill="#e23b2e"/></svg>';
   var HAND_SVG = '<svg viewBox="0 0 48 48"><path d="M19 9 a4 4 0 0 1 8 0 v13 l6.5 1.2 a5 5 0 0 1 4 5.8 l-2 9.5 a6 6 0 0 1 -6 5 h-10 a6 6 0 0 1 -5 -3 l-6 -10 a3.5 3.5 0 0 1 5.4 -4.2 l5.1 4.4 z" fill="#fff" stroke="#5b4a2f" stroke-width="2.5" stroke-linejoin="round"/></svg>';
