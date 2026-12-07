@@ -2,6 +2,7 @@
 //   a：よぞらのおしろ（夜空・お月さま・お城のかげ・流れ星）
 //   b：おはなばたけ（パステルの空・ふわふわ雲・花びらが舞う）
 //   c：ゆめのそら（ラベンダーの空・にじ・しゃぼん玉）
+//   d：てがきのおへや（試し中。手描きの太い線がゆらゆら動く、くすみパステルの落書き風）
 // ゲームの標準は c（ゆめのそら）。?theme=a / b で他の案、?theme=none で元のクリーム地
 (function () {
   'use strict';
@@ -10,7 +11,58 @@
   function anim(e, kf, opt) { try { return e.animate(kf, opt); } catch (x) { return null; } }
   function after(a, e) { if (a) a.onfinish = function () { e.remove(); }; else setTimeout(function () { e.remove(); }, 1500); }
 
-  var NAMES = { a: 'よぞらのおしろ', b: 'おはなばたけ', c: 'ゆめのそら' };
+  var NAMES = { a: 'よぞらのおしろ', b: 'おはなばたけ', c: 'ゆめのそら', d: 'てがきのおへや' };
+
+  // ===== d：手描き風の部品 =====
+  var INK = '#2b2422', PAL = ['#e7a2b4', '#a9c6cc', '#bfd19a', '#efcb72', '#c8a7cb'];
+  var DOODLE = {
+    star: 'M20 3 L24.5 14.5 L37 15.5 L27.5 23.5 L30.5 36 L20 29 L9.5 36 L12.5 23.5 L3 15.5 L15.5 14.5 Z',
+    heart: 'M20 34 C6 24 3 15 9 9 C14 4 19 8 20 12 C21 8 26 4 31 9 C37 15 34 24 20 34 Z',
+    spark: 'M20 4 Q22 18 36 20 Q22 22 20 36 Q18 22 4 20 Q18 18 20 4 Z',
+    squig: 'M3 24 q6 -12 12 0 t12 0 t12 0',
+    dot: 'M20 12 a8 8 0 1 0 0.1 0 Z',
+    puff: 'M10 30 Q2 30 4 22 Q6 15 14 17 Q16 7 26 10 Q36 9 35 19 Q40 24 35 30 Z'
+  };
+  function doodle(kind, fill, sw) {
+    var open = kind === 'squig';
+    return '<svg viewBox="0 0 40 40" width="100%" height="100%" overflow="visible"><path d="' + DOODLE[kind] + '" fill="' + (open ? 'none' : fill) +
+      '" stroke="' + INK + '" stroke-width="' + (sw || 2.6) + '" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  // 線をゆがませるフィルタを3枚用意して、0.18秒ごとに切り替える（パラパラ漫画の「線のゆれ」）
+  function ensureWob() {
+    if (document.getElementById('tp-wob1')) return;
+    var f = '';
+    [3, 11, 23].forEach(function (seed, i) {
+      f += '<filter id="tp-wob' + (i + 1) + '" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="' + seed + '" result="n"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    });
+    var svg = el('div', null, 'position:absolute;width:0;height:0;overflow:hidden');
+    svg.innerHTML = '<svg width="0" height="0" aria-hidden="true"><defs>' + f + '</defs></svg>';
+    document.body.appendChild(svg);
+    var root = document.documentElement, k = 1;
+    root.classList.add('wob-1');
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(function () {
+      if (document.hidden) return;
+      root.classList.remove('wob-' + k); k = k % 3 + 1; root.classList.add('wob-' + k);
+    }, 180);
+  }
+  function loadFont() {
+    if (document.getElementById('tp-font-d')) return;
+    var l = document.createElement('link'); l.id = 'tp-font-d'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap';
+    document.head.appendChild(l);
+  }
+  // タイトルの「カードめくり」を1文字ずつ色ちがいに
+  function colorLogo() {
+    var big = document.querySelector('.logo .big');
+    if (!big || big._colored) return;
+    big._colored = true;
+    var t = big.textContent; big.textContent = '';
+    for (var i = 0; i < t.length; i++) { var sp = el('span', 'lt', 'color:' + PAL[i % PAL.length] + ';transform:rotate(' + rand(-6, 6) + 'deg) translateY(' + rand(-2, 2) + 'px)'); sp.textContent = t[i]; big.appendChild(sp); }
+  }
+  var RUG = '<svg viewBox="0 0 400 120" preserveAspectRatio="none"><ellipse cx="200" cy="60" rx="194" ry="54" fill="#f6e9c4" stroke="' + INK + '" stroke-width="3" vector-effect="non-scaling-stroke"/>' +
+    '<ellipse cx="200" cy="60" rx="170" ry="42" fill="none" stroke="#e7a2b4" stroke-width="2" stroke-dasharray="10 9" vector-effect="non-scaling-stroke"/></svg>';
 
   var CASTLE = '<svg viewBox="0 0 400 140" preserveAspectRatio="xMidYMax meet"><g fill="#1b1640">' +
     '<path d="M0 140 L0 118 Q60 100 120 112 Q200 96 280 110 Q340 100 400 116 L400 140 Z"/>' +
@@ -51,6 +103,23 @@
       for (i = 0; i < 3; i++) { s = el('div', 'tcloud', 'top:' + (6 + i * 13) + '%;width:' + (90 + i * 30) + 'px;animation-duration:' + (40 + i * 18) + 's;animation-delay:' + (-i * 15) + 's;opacity:' + (.9 - i * .15)); s.innerHTML = CLOUD; d.appendChild(s); }
       var m = el('div', 'tmeadow'); m.innerHTML = MEADOW; d.appendChild(m);
       for (i = 0; i < 14; i++) d.appendChild(el('i', 'tpetal', 'left:' + rand(0, 100) + '%;animation-duration:' + rand(9, 16) + 's;animation-delay:' + (-rand(0, 16)) + 's;--sx:' + rand(-60, 60) + 'px;background:' + ['#ffc2d6', '#ffd9e6', '#ffe0c2'][i % 3]));
+    } else if (key === 'd') {
+      ensureWob(); loadFont();
+      d.appendChild(el('div', 'tglow'));
+      var w = el('div', 'twob');
+      var rug = el('div', 'trug'); rug.innerHTML = RUG; w.appendChild(rug);
+      var kinds = ['star', 'heart', 'spark', 'squig', 'dot', 'star', 'spark', 'heart'];
+      for (i = 0; i < 16; i++) {
+        var kk = kinds[i % kinds.length], sz = kk === 'squig' ? rand(34, 48) : rand(18, 32);
+        // 画面のふちに寄せて、まんなか（札が出るところ）はあける
+        var lx = i % 2 ? rand(2, 22) : rand(76, 94), ty = rand(3, 92);
+        if (i % 5 === 0) { lx = rand(30, 66); ty = rand(2, 12); }
+        s = el('i', 'tdoodle', 'left:' + lx + '%;top:' + ty + '%;width:' + sz + 'px;height:' + sz + 'px;transform:rotate(' + rand(-25, 25) + 'deg)');
+        s.innerHTML = doodle(kk, PAL[i % PAL.length], kk === 'squig' ? 3 : 2.6);
+        w.appendChild(s);
+      }
+      d.appendChild(w);
+      if (container === document.body) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colorLogo); else colorLogo(); }
     } else {
       var r = el('div', 'trainbow'); r.innerHTML = RAINBOW; d.appendChild(r);
       for (i = 0; i < 2; i++) { s = el('div', 'tcloud', 'top:' + (10 + i * 22) + '%;width:' + (110 - i * 20) + 'px;animation-duration:' + (50 + i * 20) + 's;animation-delay:' + (-i * 25) + 's;opacity:.85'); s.innerHTML = CLOUD; d.appendChild(s); }
@@ -95,6 +164,22 @@
       }
       if (big) for (i = 0; i < 6; i++) spawn('tp-heart', 'font-size:' + rand(14, 22) + 'px',
         [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { offset: .3, opacity: 1 }, { transform: 'translate(calc(-50% + ' + rand(-.8, .8) * w + 'px), calc(-50% - ' + rand(.7, 1.1) * h + 'px)) scale(1)', opacity: 0 }], 1500, i * 90);
+    } else if (key === 'd') {
+      // 手描きの星・ハート・キラッがはじける。坊主はもくもく雲がぽふっ
+      var kinds = type === 'bouzu' ? ['puff', 'squig', 'dot'] : big ? ['heart', 'star', 'spark', 'heart', 'dot'] : ['star', 'spark', 'dot'];
+      n = type === 'bouzu' ? 6 : big ? 18 : 9;
+      for (i = 0; i < n; i++) {
+        var kd = kinds[i % kinds.length], sz = rand(big ? 18 : 14, big ? 36 : 26), ang = Math.PI * 2 * i / n + rand(-.3, .3), dist = rand(.7, 1.25) * w;
+        var p = el('i', 'tp tp-doodle', 'left:' + x + 'px;top:' + y + 'px;width:' + sz + 'px;height:' + sz + 'px');
+        p.innerHTML = doodle(kd, type === 'bouzu' ? '#d6d0e4' : PAL[i % PAL.length]);
+        layer.appendChild(p);
+        var rot = rand(-90, 90);
+        after(anim(p, [{ transform: 'translate(-50%,-50%) scale(.2) rotate(0deg)', opacity: 0 },
+          { offset: .25, opacity: 1, transform: 'translate(calc(-50% + ' + Math.cos(ang) * dist * .7 + 'px), calc(-50% + ' + Math.sin(ang) * dist * .8 + 'px)) scale(1.15) rotate(' + rot * .5 + 'deg)' },
+          { offset: .8, opacity: 1 },
+          { transform: 'translate(calc(-50% + ' + Math.cos(ang) * dist + 'px), calc(-50% + ' + (Math.sin(ang) * dist + (type === 'bouzu' ? -h * .3 : h * .15)) + 'px)) scale(.9) rotate(' + rot + 'deg)', opacity: 0 }],
+          { duration: rand(1100, 1600), delay: rand(0, 120), easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }), p);
+      }
     } else {
       // しゃぼん玉がぽこぽこ。お姫さまは札のうしろに、にじが光る
       n = big ? 16 : 9;
@@ -113,8 +198,8 @@
     }
   }
 
-  // ===== ゲームでの使い方：標準は c、?theme=a / b / none で切替 =====
-  var m = location.search.match(/[?&]theme=([abc]|none)\b/);
+  // ===== ゲームでの使い方：標準は c、?theme=a / b / d / none で切替 =====
+  var m = location.search.match(/[?&]theme=([abcd]|none)\b/);
   var key = m ? (m[1] === 'none' ? null : m[1]) : 'c';
   window.Theme = { names: NAMES, mount: mount, reveal: reveal, key: key };
   if (key && !/\/entries\//.test(location.pathname)) {
