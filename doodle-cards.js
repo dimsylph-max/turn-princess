@@ -202,24 +202,49 @@
 
   // ---- 表：お姫さま（a〜d） ----
   var HIME = {
-    a: { bg: '#f7dde3', hair: '#efcb72', dress: PINK, back: 'long', head: 'crown' },
-    b: { bg: '#dfece4', hair: '#a8775a', dress: '#b7d3c6', back: 'bun', head: 'tiara', open: true },
-    c: { bg: '#e9def0', hair: '#5a4848', dress: LILAC, back: 'long', head: 'flower' },
-    d: { bg: '#fbe3d6', hair: '#e7a2b4', dress: '#f2c9a6', back: 'curly', head: 'ribbon' }
+    a: { bg: '#f7dde3', hair: '#efcb72', dress: PINK, sash: MUSTARD, back: 'long', head: 'crown' },
+    b: { bg: '#dfece4', hair: '#a8775a', dress: '#b7d3c6', sash: PINK, back: 'bun', head: 'tiara', open: true },
+    c: { bg: '#e9def0', hair: '#5a4848', dress: LILAC, sash: MUSTARD, back: 'long', head: 'flower' },
+    d: { bg: '#fbe3d6', hair: '#e7a2b4', dress: '#f2c9a6', sash: BLUE, back: 'curly', head: 'ribbon' }
   };
   var FACE_D = 'M58 132 C56 102 76 86 100 86 C124 86 144 102 142 132 C142 162 124 180 100 180 C76 180 58 162 58 132 Z';
+  // ふんわりスカートの下からのぞくフリル（すそが波形）
+  var FRILL = (function () {
+    function yb(x) { var t = (x - 100) / 86; return 318 + 16 * (1 - t * t); }
+    var d = 'M14 ' + yb(14).toFixed(1), n = 9, x0 = 14, w = (186 - 14) / n;
+    for (var i = 0; i < n; i++) {
+      var xa = x0 + i * w, xb = xa + w, xm = (xa + xb) / 2;
+      d += ' Q' + xm.toFixed(1) + ' ' + (yb(xm) + 12).toFixed(1) + ' ' + xb.toFixed(1) + ' ' + yb(xb).toFixed(1);
+    }
+    return d + ' L150 284 L50 284 Z';
+  })();
   function hime(v) {
     var o = HIME[v] || HIME.a, h = '';
-    h += blob('M100 50 C150 48 176 92 172 136 C174 186 144 218 100 216 C54 218 26 186 28 136 C26 90 52 52 100 50 Z', '#fff7ee');
+    h += blob('M100 40 C140 38 162 72 160 108 C162 146 138 170 100 168 C60 170 38 146 40 108 C38 70 60 42 100 40 Z', '#fff7ee');
+    // 体ぜんぶ（全身のドレス姿）を 0.8 倍にして札に入れる
+    h += '<g transform="translate(20 2) scale(.8)">';
     // うしろ髪
     if (o.back === 'long') h += P('M50 124 C44 80 70 58 100 58 C130 58 156 80 150 124 L158 198 C150 208 136 206 130 198 L70 198 C64 206 50 208 42 198 Z', o.hair, 4.5);
     if (o.back === 'bun') h += C(100, 60, 17, o.hair, 4.5) + P('M52 128 C46 86 70 66 100 66 C130 66 154 86 148 128 Z', o.hair, 4.5);
     if (o.back === 'curly') h += P('M52 120 C40 118 38 140 48 148 C36 156 42 178 58 176 C58 190 76 194 82 184 L118 184 C124 194 142 190 142 176 C158 178 164 156 152 148 C162 140 160 118 148 120 C150 80 128 62 100 62 C72 62 50 80 52 120 Z', o.hair, 4.5);
-    // ドレスと首
-    h += P('M56 254 C58 216 76 196 100 196 C124 196 142 216 144 254 Z', o.dress, 4.5);
-    h += C(80, 230, 3, PAPER, 0) + C(100, 240, 3, PAPER, 0) + C(120, 230, 3, PAPER, 0) + C(90, 218, 2.4, PAPER, 0) + C(110, 218, 2.4, PAPER, 0);
-    h += P('M92 172 L92 198 Q100 204 108 198 L108 172', SKIN, 4);
-    h += P('M86 199 Q100 211 114 199', 'none', 3);
+    // ドレス：フリル → スカート → 胸元 → 身ごろ → リボンの帯 → ふくらんだ袖 → 腕と手
+    h += P(FRILL, '#fffaf2', 3.5);
+    h += P('M72 246 C58 276 30 298 20 312 Q100 338 180 312 C170 298 142 276 128 246 Z', o.dress, 4.5);
+    h += P('M100 254 Q98 290 100 328 M86 254 Q74 290 62 320 M114 254 Q126 290 138 320', 'none', 2.4, ' opacity=".55"');
+    h += star(74, 300, 4.5, PAPER, 2) + star(126, 300, 4.5, PAPER, 2) + star(100, 282, 4.5, PAPER, 2) + star(56, 314, 3.5, PAPER, 1.8) + star(144, 314, 3.5, PAPER, 1.8);
+    h += '<rect x="91" y="168" width="18" height="30" fill="' + SKIN + '"/>' + P('M91 170 L91 194 M109 170 L109 194', 'none', 4);
+    h += P('M78 202 Q100 188 122 202 L126 210 Q113 222 100 210 Q87 222 74 210 Z', SKIN, 3.5);
+    h += P('M74 208 Q87 222 100 210 Q113 222 126 208 L131 250 Q100 260 69 250 Z', o.dress, 4.5);
+    h += P('M68 246 Q100 258 132 246 L133 257 Q100 269 67 257 Z', o.sash, 3);
+    h += '<g transform="translate(100 257)">' + P('M0 0 L-11 -7 Q-14 0 -11 7 Z', o.sash, 2.6) + P('M0 0 L11 -7 Q14 0 11 7 Z', o.sash, 2.6) + C(0, 0, 3.4, o.sash, 2.6) + '</g>';
+    h += C(91, 202, 2, '#fff', 1.2) + C(95.5, 205, 2, '#fff', 1.2) + C(100, 206, 2.2, '#fff', 1.2) + C(104.5, 205, 2, '#fff', 1.2) + C(109, 202, 2, '#fff', 1.2);
+    h += P('M64 222 C56 242 66 254 86 258', 'none', 13) + P('M136 222 C144 242 134 254 114 258', 'none', 13);
+    h += '<path d="M64 222 C56 242 66 254 86 258 M136 222 C144 242 134 254 114 258" fill="none" stroke="' + SKIN + '" stroke-width="6.5" stroke-linecap="round"/>';
+    h += E(70, 212, 15, 13, o.dress, 4) + E(130, 212, 15, 13, o.dress, 4);
+    h += P('M62 206 Q70 214 78 206 M122 206 Q130 214 138 206', 'none', 2.2, ' opacity=".55"');
+    // 手にちいさなお花
+    h += '<g transform="translate(100 262)">' + C(-5, -4, 4.4, PINK, 2) + C(5, -4, 4.4, PINK, 2) + C(0, 4, 4.4, PINK, 2) + C(0, 0, 2.6, MUSTARD, 1.6) + '</g>';
+    h += C(88, 259, 5.5, SKIN, 3) + C(112, 259, 5.5, SKIN, 3);
     // 顔
     h += P(FACE_D, SKIN, 4.5);
     h += P('M58 128 C56 96 76 82 100 82 C124 82 144 96 142 128 C134 116 126 106 120 98 C110 112 92 116 76 110 C70 116 64 122 58 128 Z', o.hair, 4);
@@ -235,8 +260,9 @@
         C(-4.7, 6.5, 6, PINK, 2.4) + C(-7.6, -2.5, 6, PINK, 2.4) + C(0, 0, 4, MUSTARD, 2.2) + '</g>';
     }
     if (o.head === 'ribbon') h += '<g transform="translate(132 88) rotate(18)">' + P('M0 0 L-18 -11 Q-22 0 -18 11 Z', BLUE, 3) + P('M0 0 L18 -11 Q22 0 18 11 Z', BLUE, 3) + C(0, 0, 4.5, BLUE, 3) + '</g>';
+    h += '</g>';
     // きらきら
-    h += star(38, 48, 9, MUSTARD) + heart(164, 58, 0.8, PINK) + spark(162, 168, 6) + spark(38, 168, 5) + star(150, 30, 5, PINK, 2.2);
+    h += star(36, 46, 9, MUSTARD) + heart(164, 56, 0.8, PINK) + spark(166, 150, 6) + spark(34, 150, 5) + star(152, 28, 5, PINK, 2.2);
     return card(o.bg, h);
   }
 

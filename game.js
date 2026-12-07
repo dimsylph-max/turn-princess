@@ -681,14 +681,15 @@
       var p = state.players[state.turn];
       setTurn(p);
       var card = state.deck.pop();
+      var poolBefore = state.pool;   // めくる前の捨て札の枚数
       renderDeck();
       var el = spawnCard(card);
       var turn = p.kind === 'me' ? playerTurn(el) : comTurn(el, p);
       turn.then(function () { return resolveTurn(el, p); })
         .then(function () {
           if (p.kind === 'me') state.firstTurn = false;
-          // お姫さまが続いたら（ひとつ前の札もお姫さま）、2人目以降はもう一枚ひける
-          var again = card.type === 'hime' && state.prevHime && state.deck.length > 0;
+          // お姫さまでもう一枚ひける：①お姫さまが続いたとき（ひとつ前の札もお姫さま） ②捨て札が0枚のときにお姫さまをめくったとき
+          var again = card.type === 'hime' && state.deck.length > 0 && (state.prevHime || poolBefore === 0);
           state.prevHime = card.type === 'hime';
           if (again) return banner('もう いちまい！').then(function () { alive(id); });
           state.turn = (state.turn + 1) % state.players.length;
