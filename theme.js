@@ -58,7 +58,7 @@
     var big = document.querySelector('.logo .big');
     if (!big || big._colored) return;
     big._colored = true;
-    var t = big.textContent; big.textContent = '';
+    var t = big.textContent; big.textContent = ''; big.setAttribute('aria-label', t);
     for (var i = 0; i < t.length; i++) { var sp = el('span', 'lt', 'color:' + PAL[i % PAL.length] + ';transform:rotate(' + rand(-6, 6) + 'deg) translateY(' + rand(-2, 2) + 'px)'); sp.textContent = t[i]; big.appendChild(sp); }
   }
   var RUG = '<svg viewBox="0 0 400 120" preserveAspectRatio="none"><ellipse cx="200" cy="60" rx="194" ry="54" fill="#f6e9c4" stroke="' + INK + '" stroke-width="3" vector-effect="non-scaling-stroke"/>' +

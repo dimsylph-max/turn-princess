@@ -115,10 +115,11 @@ html.theme-d .confirm { background: rgba(43,36,34,.35); }
 /* 文字：タイトルは1文字ずつ色ちがいの手描き文字 */
 html.theme-d .logo span { color: var(--sub); }
 html.theme-d .logo .big { font-size: 40px; letter-spacing: .02em; }
-html.theme-d .logo .big .lt { display: inline-block; text-shadow:
+html.theme-d .logo .big { filter: var(--wob); }
+html.theme-d .logo .big .lt { display: inline-block; font-size: inherit; letter-spacing: inherit; text-shadow:
   2px 0 0 #2b2422, -2px 0 0 #2b2422, 0 2px 0 #2b2422, 0 -2px 0 #2b2422,
   1.5px 1.5px 0 #2b2422, -1.5px 1.5px 0 #2b2422, 1.5px -1.5px 0 #2b2422, -1.5px -1.5px 0 #2b2422, 3px 4px 0 rgba(43,36,34,.25); }
-.big-screen.theme-d .logo .big, html.theme-d.big-screen .logo .big { font-size: calc(40px * var(--u)); }
+html.theme-d.big-screen .logo .big { font-size: calc(40px * var(--u)); }
 
 /* 札まわり：黒い手描きのふちどり */
 html.theme-d .title-card, html.theme-d .deck .layer svg {
