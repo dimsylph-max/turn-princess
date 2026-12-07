@@ -3,7 +3,7 @@
 //   b：おはなばたけ（パステルの空・ふわふわ雲・花びらが舞う）
 //   c：ゆめのそら（ラベンダーの空・にじ・しゃぼん玉）
 //   d：てがきのおへや（試し中。手描きの太い線がゆらゆら動く、くすみパステルの落書き風）
-// ゲームの標準は c（ゆめのそら）。?theme=a / b で他の案、?theme=none で元のクリーム地
+// ゲームの標準は d（てがきのおへや）。?theme=a / b / c で他の案（c＝ゆめのそら）、?theme=none で元のクリーム地
 (function () {
   'use strict';
   function rand(a, b) { return a + Math.random() * (b - a); }
@@ -198,9 +198,9 @@
     }
   }
 
-  // ===== ゲームでの使い方：標準は c、?theme=a / b / d / none で切替 =====
+  // ===== ゲームでの使い方：標準は d、?theme=a / b / c / none で切替 =====
   var m = location.search.match(/[?&]theme=([abcd]|none)\b/);
-  var key = m ? (m[1] === 'none' ? null : m[1]) : 'c';
+  var key = m ? (m[1] === 'none' ? null : m[1]) : 'd';
   window.Theme = { names: NAMES, mount: mount, reveal: reveal, key: key };
   if (key && !/\/entries\//.test(location.pathname)) {
     document.documentElement.classList.add('theme-' + key);
