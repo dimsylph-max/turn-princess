@@ -64,6 +64,12 @@
     window.CardFlipArt = DC;
     document.documentElement.classList.add('doodle-cards');
   }
+  // じぶんで かいた おひめさまの札（draw.js）：その絵をそのまま表にする
+  var DRAWN = window.DrawnHime || null;
+  if (DRAWN) {
+    var builtinFront = CardArt.front;
+    CardArt.front = function (card) { return card.drawn ? DRAWN.front(card.drawn) : builtinFront(card); };
+  }
   var STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5 L14.8 8.6 L21.5 9.3 L16.5 13.8 L17.9 20.5 L12 17.1 L6.1 20.5 L7.5 13.8 L2.5 9.3 L9.2 8.6 Z" fill="#f2c200" stroke="#c99a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
   var CROWN_SVG = '<svg viewBox="0 0 34 24"><path d="M3 21 L5 6 L11 13 L17 3 L23 13 L29 6 L31 21 Z" fill="#d9a81c" stroke="#b48712" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17" cy="3" r="2.6" fill="#e23b2e"/></svg>';
   var HAND_SVG = '<svg viewBox="0 0 48 48"><path d="M19 9 a4 4 0 0 1 8 0 v13 l6.5 1.2 a5 5 0 0 1 4 5.8 l-2 9.5 a6 6 0 0 1 -6 5 h-10 a6 6 0 0 1 -5 -3 l-6 -10 a3.5 3.5 0 0 1 5.4 -4.2 l5.1 4.4 z" fill="#fff" stroke="#5b4a2f" stroke-width="2.5" stroke-linejoin="round"/></svg>';
@@ -501,8 +507,8 @@
         var sparkle = setInterval(function () { particle('star', c.x + rand(-c.w * 0.6, c.w * 0.6), c.y + rand(-c.h * 0.55, c.h * 0.5), 0, rand(-10, 10), 900, { size: rand(10, 18) }); }, 120);
         cleanup = function () { clearInterval(sparkle); glow.remove(); rays.remove(); };
       }
-      // どうぶつの番は待ちを短く（テンポ優先）
-      return wait((el._entryFlip ? 500 : el._comFlip ? 800 : 1300) + (SLOW > 1 ? 3000 : 0)).then(function () {
+      // どうぶつの番は待ちを短く（テンポ優先）。じぶんで描いた絵のときだけ、見えるように少し長く
+      return wait((el._entryFlip ? 500 : el._comFlip ? (card.drawn ? 1600 : 800) : 1300) + (SLOW > 1 ? 3000 : 0)).then(function () {
         alive(id);
         // 場の札をぜんぶもらう
         var got = state.pool;
@@ -665,6 +671,7 @@
     var players = [{ id: 'me', kind: 'me', cards: 0 }];
     COM_ORDER.forEach(function (k) { if (selected[k]) players.push({ id: k, kind: 'com', cards: 0 }); });
     state = { players: players, deck: CardArt.buildDeck(players.length), pool: 0, turn: 0, firstTurn: true, active: null, showScale: 1.4 };
+    if (DRAWN) DRAWN.assign(state.deck);
     // 確認用：?test=hime で姫の札を先にめくれるように山の上へ集める
     if (/[?&]test=[a-z,]*hime/.test(location.search)) state.deck.sort(function (x, y) { return (x.type === 'hime') - (y.type === 'hime'); });
     show('game');
@@ -827,6 +834,8 @@
   window.addEventListener('resize', function () { if (state && $('#game').classList.contains('on')) layout(); });
   // ダブルタップでの拡大を止める（iPhone）
   document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+
+  if (DRAWN) DRAWN.init({ show: show, startGame: startGame, Sound: Sound, confetti: confetti, play: play });
 
   // ===== オフラインでも開けるように（ホーム画面に追加したとき用） =====
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

@@ -15,6 +15,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="draw.css">
 </head>
 <body>
 <!-- 全カードで使い回す部品（金の飾り・星・裏面のグラデーション） -->
@@ -46,6 +47,10 @@
       <button class="pick-com on" data-com="kitsune" aria-label="きつねさん"><img src="assets/sil-kitsune.png" alt=""></button>
     </div>
     <button class="btn-main" id="startBtn">あそぶ</button>
+    <button class="btn-sub btn-draw" id="toDrawBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 L5.5 14.5 L16 4 L20 8 L9.5 18.5 Z" fill="#efcb72" stroke="#2b2422" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 6.5 L17.5 10.5" stroke="#2b2422" stroke-width="2"/></svg>
+      おひめさまを かく
+    </button>
   </section>
 
   <!-- ゲーム -->
@@ -77,6 +82,58 @@
     <button class="btn-main" id="againBtn">もういっかい</button>
     <button class="btn-sub" id="toTitleBtn">ともだちを えらぶ</button>
   </section>
+
+  <!-- お絵かき（draw.js） -->
+  <section id="draw" class="screen">
+    <div class="draw-top">
+      <button class="icon-btn" id="drawHome" aria-label="タイトルにもどる"><svg viewBox="0 0 24 24"><path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      <h2>おひめさまを かいてね</h2>
+      <button class="icon-btn album-btn" id="albumBtn" aria-label="かいた おひめさまを みる" hidden>
+        <svg viewBox="0 0 24 24"><rect x="8" y="4" width="11" height="15" rx="2" fill="#f6c9d4" stroke="currentColor" stroke-width="2"/><rect x="4" y="6" width="11" height="15" rx="2" fill="#fff7ea" stroke="currentColor" stroke-width="2"/></svg><b>0</b>
+      </button>
+    </div>
+    <div class="draw-area"><div class="draw-card" id="drawCard"><div id="drawFrame"></div><canvas id="drawCanvas"></canvas></div></div>
+    <div class="palette" id="palette"></div>
+    <div class="draw-btns">
+      <button class="btn-sub tool-btn" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 5 L4 10 L9 15 M4 10 H14 a5 5 0 0 1 0 10 H9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>もどす</button>
+      <button class="btn-sub tool-btn" id="clearBtn"><svg viewBox="0 0 24 24"><path d="M5 7 H19 M9 7 V4 H15 V7 M7 7 L8 20 H16 L17 7 M10.5 11 V16 M13.5 11 V16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>ぜんぶ けす</button>
+      <button class="btn-main" id="doneBtn">できた！</button>
+    </div>
+  </section>
+
+  <section id="drawn" class="screen">
+    <h2 class="result-title">できた！<small>おひめさまの カードに なったよ</small></h2>
+    <div class="drawn-card" id="drawnCard"></div>
+    <button class="btn-main" id="drawnPlay">あそぶ</button>
+    <button class="btn-sub" id="drawnMore">もう ひとり かく</button>
+    <button class="btn-sub" id="drawnHome">おわる</button>
+  </section>
+
+  <section id="album" class="screen">
+    <div class="draw-top">
+      <button class="icon-btn" id="albumBack" aria-label="もどる"><svg viewBox="0 0 24 24"><path d="M14 5 L7 12 L14 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2 id="albumTitle">かいた おひめさま</h2>
+      <span class="gap"></span>
+    </div>
+    <div class="album-list" id="albumList"></div>
+  </section>
+
+  <div class="confirm" id="look" hidden>
+    <div class="confirm-box">
+      <div class="drawn-card" id="lookCard"></div>
+      <div class="confirm-btns" id="lookBtns">
+        <button class="btn-sub" id="lookDel">けす</button>
+        <button class="btn-main small" id="lookClose">とじる</button>
+      </div>
+      <div id="lookAsk" hidden>
+        <p>ほんとうに けす？</p>
+        <div class="confirm-btns">
+          <button class="btn-sub" id="delYes">けす</button>
+          <button class="btn-main small" id="delNo">やめる</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 途中でやめる確認 -->
   <div class="confirm" id="confirm" hidden>
@@ -117,6 +174,7 @@
 <script src="cards.js"></script>
 <script src="theme.js"></script>
 <script src="doodle-cards.js"></script>
+<script src="draw.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

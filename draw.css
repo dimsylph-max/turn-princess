@@ -1,0 +1,65 @@
+/* お絵かき画面（draw.js） */
+#draw, #album, #drawn { flex-direction: column; align-items: center; padding: calc(8px + var(--safe-t)) 14px calc(12px + var(--safe-b)); }
+#draw { gap: 10px; touch-action: none; }
+.draw-top { width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 44px; flex: 0 0 auto; }
+.draw-top .icon-btn { width: 44px; height: 44px; flex: 0 0 auto; }
+.draw-top h2 { margin: 0; font-size: calc(19px * var(--u)); letter-spacing: .06em; text-align: center; line-height: 1.3; }
+.draw-top h2 small { display: block; font-size: .72em; color: var(--sub); }
+.draw-top .gap { width: 44px; }
+.album-btn { position: relative; }
+.album-btn[hidden] { display: block; visibility: hidden; }
+.album-btn b { position: absolute; right: -7px; top: -6px; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: #c9627e; color: #fff; font-size: 13px; padding: 0 5px; }
+
+/* 札の形をした紙。残った高さいっぱいに広げる */
+.draw-area { flex: 1 1 0; min-height: 0; width: 100%; position: relative; container-type: size; display: flex; align-items: center; justify-content: center; }
+.draw-card { position: relative; aspect-ratio: 200/280; width: min(100cqw, calc(100cqh * 200 / 280)); filter: drop-shadow(4px 6px 0 rgba(43,36,34,.16)); }
+#drawFrame, #drawFrame svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#drawCanvas { position: absolute; left: 7%; top: 5%; width: 86%; height: 90%; touch-action: none; cursor: crosshair; border-radius: 5.8% / 4%; }
+
+.palette { flex: 0 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(7px * var(--u)) calc(9px * var(--u)); width: min(100%, calc(360px * var(--u))); justify-items: center; }
+.ink { width: calc(44px * var(--u)); height: calc(44px * var(--u)); padding: 0; border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; border: 3px solid #2b2422; background: var(--c, #fff); transition: transform .12s; }
+.ink.on { transform: scale(1.14); box-shadow: 0 0 0 3px #fff7ea, 0 0 0 6px #2b2422; }
+.ink.eraser { background: #fff7ea; }
+.ink svg { width: 100%; height: 100%; display: block; }
+
+.draw-btns { flex: 0 0 auto; display: flex; gap: 10px; width: min(100%, calc(400px * var(--u))); align-items: stretch; margin-top: 2px; }
+.tool-btn { flex: 1 1 0; }
+#draw .draw-btns button { min-height: calc(56px * var(--u)); padding: 4px 6px; font-size: calc(14px * var(--u)); line-height: 1.25; letter-spacing: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#draw .draw-btns svg { width: calc(22px * var(--u)); height: calc(22px * var(--u)); display: block; }
+#draw .draw-btns #doneBtn { flex: 1.7 1 0; font-size: calc(22px * var(--u)); letter-spacing: .06em; }
+#draw button:disabled { opacity: .38; }
+
+/* タイトルの「おひめさまを かく」 */
+.btn-draw { display: flex; align-items: center; gap: 8px; font-size: calc(17px * var(--u)); font-weight: 700; padding: calc(9px * var(--u)) calc(20px * var(--u)); }
+.btn-draw svg { width: calc(24px * var(--u)); height: calc(24px * var(--u)); }
+html.theme-d .btn-draw { --fill: #f6c9d4; transform: rotate(1deg); }
+
+/* できた！ */
+#drawn { justify-content: center; gap: 16px; }
+#drawn .result-title { font-size: calc(28px * var(--u)); }
+#drawn .result-title small { display: block; font-size: .6em; color: var(--sub); }
+.drawn-card { width: min(62vw, 40vh, calc(250px * var(--u))); aspect-ratio: 200/280; filter: drop-shadow(4px 7px 0 rgba(43,36,34,.18)); }
+.drawn-card svg, .album-card svg { width: 100%; height: 100%; display: block; }
+
+/* しまってある絵 */
+#album { gap: 12px; }
+.album-list { flex: 1 1 0; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-content: start; padding: 8px 4px; }
+.album-card { border: none; background: none; padding: 0; aspect-ratio: 200/280; filter: drop-shadow(2px 4px 0 rgba(43,36,34,.16)); }
+#look .confirm-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#look p { margin: 0 0 10px; text-align: center; }
+#look .drawn-card { width: min(56vw, 44vh, 300px); }
+#look [hidden] { display: none; }
+
+/* 背の低い画面（小さいiPhone） */
+@media (max-height: 620px) {
+  #draw { gap: 7px; }
+  .ink { width: 38px; height: 38px; }
+  #title { gap: 9px; }
+  #title .title-card { width: min(32vw, 120px); }
+  #title .pick-com { height: 82px; }
+}
+/* 横向き：左に紙、右に道具 */
+@media (orientation: landscape) and (max-height: 520px) {
+  #draw.on { display: grid; grid-template: "area top" auto "area pal" 1fr "area btns" auto / 1fr 1.25fr; gap: 6px 14px; }
+  #draw .draw-top { grid-area: top; } #draw .draw-area { grid-area: area; height: 100%; } #draw .palette { grid-area: pal; align-content: center; } #draw .draw-btns { grid-area: btns; }
+}
