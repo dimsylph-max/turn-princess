@@ -31,13 +31,16 @@
   }
   function front(d) { return frame('<image href="' + d.png + '" x="14" y="14" width="' + W + '" height="' + H + '"/>'); }
 
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
   // 山札の姫の札に、描いた絵を割り当てる（1人1枚。いちばん新しい絵はかならず入る）
   function assign(deck) {
     if (!list.length) return deck;
-    var himes = deck.filter(function (c) { return c.type === 'hime'; });
-    var rest = list.slice(0, -1);
-    for (var i = rest.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
-    [list[list.length - 1]].concat(rest).slice(0, himes.length).forEach(function (d, n) { himes[n].drawn = d; });
+    // 出る順番がかたよらないように、姫の札も絵もまぜてから組み合わせる
+    var himes = shuffle(deck.filter(function (c) { return c.type === 'hime'; }));
+    [list[list.length - 1]].concat(shuffle(list.slice(0, -1))).slice(0, himes.length).forEach(function (d, n) { himes[n].drawn = d; });
     return deck;
   }
 
