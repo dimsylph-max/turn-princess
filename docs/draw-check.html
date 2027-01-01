@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>お絵かき機能の確認ページ（開発用）</title>
+<style>body{margin:0;background:#888;font:12px monospace}iframe{border:0;display:block;background:#fff}pre{margin:0;padding:6px;background:#111;color:#8f8;white-space:pre-wrap}</style></head><body>
+<!-- 開発用：スマホの大きさ（?w=390&h=664）でゲームを開き、線を描く操作をまねして動きを確かめる。?auto=1 で自動テスト、?play=1 で最後まで自動で遊ぶ -->
+<iframe id="f"></iframe><div><button id="bDraw">draw</button> <button id="bAuto">auto</button> <button id="bPlay">play</button></div><pre id="log"></pre>
+<script>
+var q=new URLSearchParams(location.search),f=document.getElementById('f'),L=document.getElementById('log');
+f.width=q.get('w')||390;f.height=q.get('h')||664;f.src='../index.html'+(q.get('g')?'?'+q.get('g'):'');
+function log(s){L.textContent+=s+'\n';}
+function ok(n,v,x){log((v?'OK  ':'NG  ')+n+(x!==undefined?' : '+x:''));}
+function sl(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function W(){return f.contentWindow;} function $(s){return W().document.querySelector(s);}
+function ev(el,t,x,y,id){el.dispatchEvent(new (W().PointerEvent)(t,{bubbles:true,cancelable:true,pointerId:id||7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y}));}
+// 札の中の座標（0〜172, 0〜252）で線を引く
+function line(pts,id){var c=$('#drawCanvas'),r=c.getBoundingClientRect();function X(p){return r.left+p[0]/172*r.width;}function Y(p){return r.top+p[1]/252*r.height;}
+  ev(c,'pointerdown',X(pts[0]),Y(pts[0]),id);pts.slice(1).forEach(function(p){ev(c,'pointermove',X(p),Y(p),id);});var e=pts[pts.length-1];ev(c,'pointerup',X(e),Y(e),id);}
+function ring(cx,cy,rx,ry,a0,a1){var o=[];a0=a0||0;a1=a1||6.5;for(var a=a0;a<=a1;a+=.12)o.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]);return o;}
+function zig(x0,x1,y0,y1,n){var o=[];for(var i=0;i<=n;i++)o.push([i%2?x1-(x1-x0)*.0:x0,y0+(y1-y0)*i/n]);return o;}
+function col(n){W().document.querySelector('.ink[aria-label="'+n+'"]').click();}
+function princess(){
+  col('ピンク');for(var i=0;i<9;i++)line([[86-14-i*6,150+i*10],[86+14+i*6,152+i*10]]);
+  col('きいろ');line(ring(86,84,40,44,2.6,6.9));line(ring(86,84,46,50,2.4,7));line([[48,100],[40,150]]);line([[124,100],[132,150]]);
+  col('はだいろ');for(i=0;i<8;i++)line([[86-26,66+i*6],[86+26,68+i*6]]);
+  col('くろ');line(ring(86,86,32,34));line([[74,82],[74,86]]);line([[98,82],[98,86]]);line(ring(86,94,9,8,.4,2.8));
+  line([[66,54],[60,28],[76,42],[86,22],[96,42],[112,28],[106,54]]);
+  col('あか');line([[86,150],[86,151]]);col('むらさき');line([[40,232],[56,222],[72,234],[88,222],[104,234],[120,222],[136,232]]);
+}
+function ink(){var c=$('#drawCanvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=3;i<d.length;i+=4)if(d[i]>40)n++;return n;}
+function saved(){return JSON.parse(W().localStorage.getItem('tp-drawn-hime')||'[]').length;}
+async function auto(){
+  $('#toDrawBtn').click();await sl(100);$('#clearBtn').click();var s0=saved();
+  ok('まっしろのときは「できた」を押せない',$('#doneBtn').disabled);
+  line([[20,20],[60,60],[90,40]]);var a=ink();ok('線が描ける',a>500,a);
+  line([[20,120],[150,120]]);var b=ink();ok('2本目',b>a);$('#undoBtn').click();ok('もどすで1本だけ消える',ink()===a,ink());
+  $('#clearBtn').click();ok('ぜんぶけす',ink()===0);$('#undoBtn').click();ok('ぜんぶけすも もどせる',ink()===a);
+  col('けしゴム');for(var y=10;y<80;y+=8)line([[5,y],[110,y]]);ok('けしゴムで消える',ink()<50,ink());
+  $('#doneBtn').click();ok('消しきった紙は札にならない',saved()===s0&&$('#draw').classList.contains('on'));
+  $('#clearBtn').click();col('あか');
+  var c=$('#drawCanvas'),r=c.getBoundingClientRect();ev(c,'pointerdown',r.left+20,r.top+20,1);ev(c,'pointerdown',r.left+100,r.top+100,2);ev(c,'pointermove',r.left+60,r.top+20,1);ev(c,'pointermove',r.left+100,r.top+160,2);ev(c,'pointerup',r.left+60,r.top+20,1);ev(c,'pointercancel',r.left+100,r.top+160,2);
+  ok('指2本でも別々の線になる',ink()>500);
+  ok('描いても画面が動かない',W().scrollY===0&&$('#draw').scrollTop===0);
+  ok('途中の絵が残る',!!W().localStorage.getItem('tp-draw-draft'));
+  $('#clearBtn').click();princess();$('#doneBtn').click();await sl(900);
+  ok('しまえた',saved()===s0+1,'いま '+saved()+' 枚, '+Math.round(W().localStorage.getItem('tp-drawn-hime').length/1024)+'KB');
+  ok('札になった画面',$('#drawn').classList.contains('on')&&!!$('#drawnCard image'));
+  var D=W().DrawnHime,bad=0,tot=0;for(var i=0;i<300;i++){var d=D.assign(W().CardArt.buildDeck(2+i%3)),dr=d.filter(function(x){return x.drawn;}),hm=d.filter(function(x){return x.type==='hime';}).length;tot+=dr.length;
+    if(dr.length!==Math.min(hm,saved())||dr.some(function(x){return x.type!=='hime';})||!dr.some(function(x){return x.drawn===D.list()[D.list().length-1];})||new Set(dr.map(function(x){return x.drawn.id;})).size!==dr.length)bad++;}
+  ok('300回まぜて、描いた絵が姫の札に1枚ずつ入り、新しい絵は毎回入る',bad===0,tot);
+}
+async function playAll(){
+  W().addEventListener('error',function(e){log('ERR '+e.message);});
+  ['usagi','kitsune'].forEach(function(k){var b=$('.pick-com[data-com='+k+']');if(b.classList.contains('on'))b.click();});
+  $('#startBtn').click();var seen={},last=null,t0=Date.now(),n=0;
+  while(!$('#result').classList.contains('on')&&Date.now()-t0<400000){await sl(150);
+    var s=W().__tp.state(),el=s.active;if(el&&el!==last){last=el;n++;if(el._card.drawn){seen[el._card.drawn.id]=1;log('描いた札：'+n+'枚目（'+(s.players[s.turn].kind)+'の番）');}}
+    if(el&&s.players[s.turn].kind==='me'&&!el._flying&&!el._done){el._done=1;await sl(300);var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;ev(el,'pointerdown',x,y);await sl(50);ev(el,'pointerup',x,y);}}
+  var st=W().__tp.state(),sum=st.pool;st.players.forEach(function(p){sum+=p.cards;});
+  ok('最後まで遊べた',$('#result').classList.contains('on'),'めくった '+n+' 枚, 合計 '+sum+' 枚, 描いた札 '+Object.keys(seen).length+' 人, '+Math.round((Date.now()-t0)/1000)+'秒');
+}
+document.getElementById('bDraw').onclick=function(){$('#toDrawBtn').click();princess();};
+document.getElementById('bAuto').onclick=auto;document.getElementById('bPlay').onclick=playAll;
+</script></body></html>

@@ -27,7 +27,7 @@
   function frame(inner) {
     return '<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
       '<path d="' + OUT + '" fill="#fffaf2"/>' + inner +
-      '<path d="' + OUT + '" fill="none" stroke="#f0b9c6" stroke-width="13"/><path d="' + OUT + '" fill="none" stroke="' + INK + '" stroke-width="5"/>' + CROWN + '</svg>';
+      '<rect x="9" y="9.5" width="182" height="261" rx="13" fill="none" stroke="#f0b9c6" stroke-width="8"/><path d="' + OUT + '" fill="none" stroke="' + INK + '" stroke-width="5"/>' + CROWN + '</svg>';
   }
   function front(d) { return frame('<image href="' + d.png + '" x="14" y="14" width="' + W + '" height="' + H + '"/>'); }
 

@@ -10,9 +10,12 @@
 .album-btn[hidden] { display: block; visibility: hidden; }
 .album-btn b { position: absolute; right: -7px; top: -6px; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: #c9627e; color: #fff; font-size: 13px; padding: 0 5px; }
 
+/* 描くときは、下のじゅうたんを消して色をえらびやすくする */
+body:has(#draw.on) .trug { display: none; }
+
 /* 札の形をした紙。残った高さいっぱいに広げる */
 .draw-area { flex: 1 1 0; min-height: 0; width: 100%; position: relative; container-type: size; display: flex; align-items: center; justify-content: center; }
-.draw-card { position: relative; aspect-ratio: 200/280; width: min(100cqw, calc(100cqh * 200 / 280)); filter: drop-shadow(4px 6px 0 rgba(43,36,34,.16)); }
+.draw-card { position: relative; aspect-ratio: 200/280; width: min(74vw, 42vh); width: min(100cqw, calc(100cqh * 200 / 280)); filter: drop-shadow(4px 6px 0 rgba(43,36,34,.16)); }
 #drawFrame, #drawFrame svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #drawCanvas { position: absolute; left: 7%; top: 5%; width: 86%; height: 90%; touch-action: none; cursor: crosshair; border-radius: 5.8% / 4%; }
 
