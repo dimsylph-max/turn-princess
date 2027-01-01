@@ -41,7 +41,8 @@ html.theme-d .btn-draw { --fill: #f6c9d4; transform: rotate(1deg); }
 #drawn { justify-content: center; gap: 16px; }
 #drawn .result-title { font-size: calc(28px * var(--u)); }
 #drawn .result-title small { display: block; font-size: .6em; color: var(--sub); }
-.drawn-card { width: min(62vw, 40vh, calc(250px * var(--u))); aspect-ratio: 200/280; filter: drop-shadow(4px 7px 0 rgba(43,36,34,.18)); }
+.drawn-btns { display: flex; gap: 12px; }
+.drawn-card { width: min(62vw, calc((100vh - 300px) / 1.4)); width: min(62vw, calc((100dvh - 300px) / 1.4), calc(270px * var(--u))); aspect-ratio: 200/280; filter: drop-shadow(4px 7px 0 rgba(43,36,34,.18)); }
 .drawn-card svg, .album-card svg { width: 100%; height: 100%; display: block; }
 
 /* しまってある絵 */
